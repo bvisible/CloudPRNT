@@ -337,7 +337,7 @@ msgstr "Boissons"
 #. Description of a DocType
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:8
 msgid "Every opening of a cash drawer wired to a CloudPRNT printer: with a sale, or alone with a reason. Kept, never deleted."
-msgstr "Chaque ouverture d'un tiroir-caisse relié à une imprimante CloudPRNT : avec une vente, ou seule avec une raison. Conservée, jamais supprimée."
+msgstr "Chaque ouverture d'un tiroir-caisse relié à une imprimante CloudPRNT : avec une vente, ou seule avec une raison. Conservée, jamais supprimée."
 
 #. Option for the 'Status' (Select) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:46
@@ -382,7 +382,7 @@ msgstr "URL du logo de pied de page"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:64
 msgid "For example: Till 1"
-msgstr "Par exemple : Caisse 1"
+msgstr "Par exemple : Caisse 1"
 
 #. Label of a Data field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:129
@@ -396,7 +396,7 @@ msgstr "Formats imprimés"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:109
 msgid "From a computer on the same network as the printer, run this command. It finds the printer, asks for its administrator password and configures it:"
-msgstr "Depuis un ordinateur du même réseau que l'imprimante, exécutez cette commande. Elle trouve l'imprimante, demande son mot de passe administrateur et la configure :"
+msgstr "Depuis un ordinateur du même réseau que l'imprimante, exécutez cette commande. Elle trouve l'imprimante, demande son mot de passe administrateur et la configure :"
 
 #: cloudprnt/receipt_markup.py:68
 msgid "Gift card with a value of"
@@ -439,7 +439,7 @@ msgstr "Impression instantanée"
 #: cloudprnt/printer_discovery.py:102
 #, python-brace-format
 msgid "Invalid MAC address: {0}"
-msgstr "Adresse MAC invalide : {0}"
+msgstr "Adresse MAC invalide : {0}"
 
 #. Label of a Data field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:72
@@ -673,11 +673,11 @@ msgstr "Ouvert depuis les réglages CloudPRNT"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:181
 msgid "Optional: the URL of an image to print"
-msgstr "Facultatif : l'adresse (URL) d'une image à imprimer"
+msgstr "Facultatif : l'adresse (URL) d'une image à imprimer"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:116
 msgid "Or open the printer's web page (its IP address in a browser), sign in, open CloudPRNT and enter these three values, then Save and restart the printer:"
-msgstr "Ou ouvrez la page web de l'imprimante (son adresse IP dans un navigateur), connectez-vous, ouvrez CloudPRNT et saisissez ces trois valeurs, puis enregistrez et redémarrez l'imprimante :"
+msgstr "Ou ouvrez la page web de l'imprimante (son adresse IP dans un navigateur), connectez-vous, ouvrez CloudPRNT et saisissez ces trois valeurs, puis enregistrez et redémarrez l'imprimante :"
 
 #. Option for the 'Reason' (Select) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:67
@@ -800,7 +800,7 @@ msgstr "Imprimée le"
 
 #: cloudprnt/print_queue_manager.py:288
 msgid "Printed too late: the drawer stayed shut"
-msgstr "Imprimé trop tard : le tiroir est resté fermé"
+msgstr "Imprimé trop tard : le tiroir est resté fermé"
 
 #. Label of a Section Break field in DocType 'Cash Drawer Opening'
 #. Label of a Data field in DocType 'Cash Drawer Opening'
@@ -858,7 +858,7 @@ msgstr "Imprimantes"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:9
 msgid "Printers are configured with their own credentials: use Add a printer, then follow the steps it shows."
-msgstr "Chaque imprimante est configurée avec ses propres identifiants : utilisez Ajouter une imprimante, puis suivez les étapes affichées."
+msgstr "Chaque imprimante est configurée avec ses propres identifiants : utilisez Ajouter une imprimante, puis suivez les étapes affichées."
 
 #. Description of the 'Instant Printing' (Check) field in DocType 'CloudPRNT
 #. Settings'
@@ -964,7 +964,7 @@ msgstr ""
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.py:59
 #, python-brace-format
 msgid "Row {0}: {1} is not a MAC address"
-msgstr "Ligne {0} : {1} n'est pas une adresse MAC"
+msgstr "Ligne {0} : {1} n'est pas une adresse MAC"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.py:67
 #, python-brace-format
@@ -1113,7 +1113,7 @@ msgstr "Le mot de passe n'est affiché qu'une seule fois. Dès que l'imprimante 
 #. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:136
 msgid "The printer asked for cloudprnt-setting.json: it can be told of a job at once (CloudPRNT Version MQTT)"
-msgstr "L'imprimante a demandé cloudprnt-setting.json : elle peut être avertie d'un travail immédiatement (CloudPRNT Version MQTT)"
+msgstr "L'imprimante a demandé cloudprnt-setting.json : elle peut être avertie d'un travail immédiatement (CloudPRNT Version MQTT)"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:85
 msgid "The printer stops printing until it is configured with the new credentials."
@@ -1123,7 +1123,7 @@ msgstr "L'imprimante cesse d'imprimer tant qu'elle n'est pas configurée avec le
 #. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json
 msgid "The stations whose kitchen tickets this printer prints, separated by commas (in the POS restaurant: Kitchen, Bar…)"
-msgstr "Les stations dont cette imprimante imprime les tickets de cuisine, séparées par des virgules (dans le restaurant du POS : Cuisine, Bar…)"
+msgstr "Les stations dont cette imprimante imprime les tickets de cuisine, séparées par des virgules (dans le restaurant du POS : Cuisine, Bar…)"
 
 #: cloudprnt/provisional_ticket.py:294
 msgid "The till of this order is not known"
@@ -1145,7 +1145,7 @@ msgstr "Ces imprimantes interrogent ce site sans identifiants valables. Ajoutez 
 
 #: cloudprnt/provisional_ticket.py:203
 msgid "This order has no lines: there is nothing to print"
-msgstr "Cette commande ne contient aucune ligne : rien à imprimer"
+msgstr "Cette commande ne contient aucune ligne : rien à imprimer"
 
 #: cloudprnt/printer_discovery.py:105
 msgid "This printer is already configured"
@@ -1171,7 +1171,7 @@ msgstr ""
 
 #: cloudprnt/provisional_ticket.py:165
 msgid "Too many tickets in a minute: wait a moment before printing another"
-msgstr "Trop de tickets en une minute : patientez un instant avant d'en imprimer un autre"
+msgstr "Trop de tickets en une minute : patientez un instant avant d'en imprimer un autre"
 
 #: cloudprnt/provisional_ticket.py:572
 #: cloudprnt/tests/test_provisional_ticket.py:202
@@ -1236,7 +1236,7 @@ msgstr "Serveur"
 #. Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:81
 msgid "What this kitchen ticket printed, as quantity per dish: a dish at the kitchen is printed once"
-msgstr "Quantité par plat imprimée sur ce ticket de cuisine : un plat en cuisine n'est imprimé qu'une fois"
+msgstr "Quantité par plat imprimée sur ce ticket de cuisine : un plat en cuisine n'est imprimé qu'une fois"
 
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:158
 msgid "Wrong credentials"
