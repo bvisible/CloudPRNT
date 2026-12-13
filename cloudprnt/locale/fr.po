@@ -1318,3 +1318,8 @@ msgstr "Utiliser MQTT"
 #: cloudprnt/pos_invoice_markup.py:225
 msgid "on"
 msgstr "sur"
+
+#: cloudprnt/kitchen_ticket.py
+#, python-brace-format
+msgid "Beeper {0}"
+msgstr "Bipeur {0}"

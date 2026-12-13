@@ -390,6 +390,10 @@ def get_kitchen_ticket_markup(
 	# //// without a number is as it was.
 	covers = 0 if cancelled else cint(doc.get("restaurant_covers"))
 	counts = _course_counts(doc) if covers else {}
+	# //// Neoffice — the beeper handed to the guest (NeoResto beepers, layer 1): the kitchen calls that number when the order leaves, so it is
+	# //// read under the table's name, as big as the table. An order without a beeper (a restaurant that hands none out, a guest who has none),
+	# //// and a ticket of dishes taken back, print as they did.
+	beeper = 0 if cancelled else cint(doc.get("restaurant_beeper"))
 	out = ["[align: centre]"]
 	if title:
 		out.append(_sized(_text(title), size["title"], bold=True))
@@ -399,6 +403,8 @@ def get_kitchen_ticket_markup(
 	if addition and not cancelled:
 		out.append(_sized(_text(f"*** {_('Addition').upper()} ***"), size["title"], bold=True))
 	out.append(_sized(_text(where), size["table"], bold=True))
+	if beeper:
+		out.append(_sized(_text(_("Beeper {0}").format(beeper)), size["table"], bold=True))
 	if covers:
 		out.append(_sized(_text(_("{0} people").format(covers)), size["station"], bold=True))
 	if station:
