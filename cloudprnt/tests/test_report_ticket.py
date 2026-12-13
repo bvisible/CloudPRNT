@@ -4,6 +4,7 @@ Layout tests, from a report written by hand (no site data), and the queueing of 
 with the queue and the printer lookup replaced by recorders.
 """
 
+import re
 from unittest.mock import patch
 
 import frappe
@@ -75,7 +76,8 @@ class TestReportMarkup(FrappeTestCase):
 		markup = get_report_markup({"title": "T", "sections": [{"title": "S", "rows": [{"text": "[cut: feed]"}]}]})
 
 		self.assertIn("\\[cut: feed\\]", markup)
-		self.assertEqual(markup.count("[cut:"), 1)
+		# Only the report's own cut is a tag: the one in the text is escaped, so it does not count
+		self.assertEqual(len(re.findall(r"(?<!\\)\[cut:", markup)), 1)
 
 
 class TestPrintReport(FrappeTestCase):
