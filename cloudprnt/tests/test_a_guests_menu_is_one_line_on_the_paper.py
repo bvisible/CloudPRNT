@@ -137,3 +137,66 @@ class TestTheTillsPaperFoldsAMenu(ticket_tests.RealTill):
 		self.assertNotIn("Starter", data)
 		priced = self.priced(order)
 		self.assertIn(f"[column: left {frappe._('Total')}:; right {chf(priced.rounded_total or priced.grand_total)}]", data)
+
+
+class TestADishThatCostsMoreThanTheMenu(FrappeTestCase):
+	"""Layer 3 of the gastro menus (13.12.2026): a dish with a supplement says so beside its name, on every paper.
+
+	The supplement is already in the price of the menu's line (it sits on the dish's own line, which the till sums);
+	the paper only names it."""
+
+	def markup(self, items):
+		with patch("cloudprnt.labels.label_of", ticket_tests.read_labels):
+			return get_provisional_ticket_markup(ticket_tests.written_order(items=items))
+
+	def test_the_ticket_names_what_the_dish_costs_more_and_charges_the_sum(self):
+		markup = self.markup(tasting_menu("g1", price=110, menu_supplement=12))
+		self.assertIn(f"[column: left 1 x Tasting menu; right {chf(110)}]", markup)
+		self.assertIn(f"\n   Tomato soup (+{chf(12)})\n", markup)
+		self.assertIn("\n   Fruit salad\n", markup, "a dish that costs no more is as it was")
+
+	def test_the_paid_receipt_names_it_too(self):
+		doc = receipt_tests.sale()
+		doc.items = tasting_menu("g1", price=110, menu_supplement=12)
+		markup = get_receipt_markup(doc)
+		self.assertIn(f"[column: left 1 x {chf(110)}; right {chf(110)}]", markup)
+		self.assertIn(f"\n   Tomato soup (+{chf(12)})\n", markup)
+		self.assertIn("\n   Fruit salad\n", markup)
+
+	def test_a_menu_with_no_supplement_prints_as_it_did(self):
+		self.assertNotIn("(+", self.markup(tasting_menu("g1")))
+
+	def test_a_negative_or_empty_supplement_is_not_printed(self):
+		self.assertNotIn("(+", self.markup(tasting_menu("g1", menu_supplement=-5)))
+		self.assertNotIn("(+", self.markup(tasting_menu("g1", menu_supplement=0)))
+		self.assertNotIn("(+", self.markup(tasting_menu("g1", menu_supplement=None)))
+
+	def test_the_supplement_of_a_line_is_kept_as_a_number(self):
+		self.assertEqual(_clean_line({"item_code": "STEAK", "menu_supplement": "12.5"})["menu_supplement"], 12.5)
+		self.assertEqual(_clean_line({"item_code": "STEAK", "menu_supplement": 9})["menu_supplement"], 9)
+		with self.assertRaises(frappe.ValidationError):
+			_clean_line({"item_code": "STEAK", "menu_supplement": "much"})
+
+
+class TestTheTillsPaperNamesTheSupplement(ticket_tests.RealTill):
+	def test_the_printed_job_names_what_a_dish_costs_more(self):
+		order = self.order(
+			[
+				self.line(
+					self.steak,
+					1,
+					110,
+					item_name="Tomato soup",
+					menu_group="g1",
+					menu_supplement=12,
+					posa_special_instructions="[Tasting menu] Starter",
+				),
+				self.line(
+					self.food, 1, 0, item_name="Fruit salad", menu_group="g1", posa_special_instructions="[Tasting menu] Dessert"
+				),
+			]
+		)
+		_answer, job = self.printed(order)
+		data = job.job_data
+		self.assertIn(f"[column: left 1 x Tasting menu; right {chf(110)}]", data)
+		self.assertIn(f"\n   Tomato soup (+{chf(12)})\n", data)

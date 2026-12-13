@@ -38,6 +38,7 @@ from cloudprnt.printers import get_printer
 from cloudprnt.receipt_markup import (
 	LINE_CHARS,
 	_column,
+	_more,
 	_qty,
 	_text,
 	_width,
@@ -67,6 +68,8 @@ LINE_FIELDS = (
 	"posa_is_offered",
 	# //// Neoffice — the lines of one guest's menu share a group: the ticket shows the menu once (gastro menus, layer 1, 13.12.2026)
 	"menu_group",
+	# //// Neoffice — what the dish costs more than the menu: the paper names it beside the dish (gastro menus, layer 3, 13.12.2026)
+	"menu_supplement",
 )
 
 
@@ -89,7 +92,15 @@ PRINTS_PER_MINUTE = 20
 RATE_WINDOW_SECONDS = 60
 
 #: How the fields of a line the till sends are read.
-NUMBER_FIELDS = ("qty", "rate", "price_list_rate", "conversion_factor", "discount_percentage", "discount_amount")
+NUMBER_FIELDS = (
+	"qty",
+	"rate",
+	"price_list_rate",
+	"conversion_factor",
+	"discount_percentage",
+	"discount_amount",
+	"menu_supplement",
+)
 TEXT_FIELDS = ("item_name", "uom", "warehouse", "posa_item_modifiers", "posa_special_instructions", "menu_group")
 FLAG_FIELDS = ("is_free_item", "is_rate_manually_edited", "posa_is_offered")
 
@@ -563,7 +574,11 @@ def get_provisional_ticket_markup(doc, paper_width=80, paid=0):
 	for line, menu in menu_rows(doc.items):
 		if menu:
 			_fit(out, f"1 x {_cut(menu.title, MAX_NAME_CHARS)}", money(menu.total), chars)
-			out += [f"   {_text(_cut(dish, MAX_NAME_CHARS))}" for dish in menu.dishes]
+			# //// Neoffice — a dish that costs more than the menu says what it costs more (gastro menus, layer 3, 13.12.2026)
+			out += [
+				f"   {_text(_cut(dish, MAX_NAME_CHARS))}{_more(extra, money)}"
+				for dish, extra in zip(menu.dishes, menu.supplements)
+			]
 			if menu.offered:
 				out.append(f"   {_text(_('Offered', context='Given for free'))}")
 			continue

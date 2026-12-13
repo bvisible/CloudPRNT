@@ -57,7 +57,8 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		if menu:
 			lines.append(f"[bold: on]{_text(menu.title)}[bold: off]")
 			lines.append(_column(f"1 x {money(menu.total)}", money(menu.total)))
-			lines += [f"   {_text(dish)}" for dish in menu.dishes]
+			# //// Neoffice — a dish that costs more than the menu says what it costs more (gastro menus, layer 3, 13.12.2026)
+			lines += [f"   {_text(dish)}{_more(extra, money)}" for dish, extra in zip(menu.dishes, menu.supplements)]
 			continue
 		label = item.item_name or item.item_code
 		if item.item_name and not _same(item.item_code, item.item_name):
@@ -241,10 +242,17 @@ def menu_rows(items):
 				title=_menu_title(item),
 				total=total,
 				dishes=[member.get("item_name") or member.get("item_code") for member in members],
+				# What each dish costs more than the menu (gastro menus, layer 3): the sum is already in `total`; only a positive amount is named
+				supplements=[flt(member.get("menu_supplement")) for member in members],
 				offered=given and not total,
 			)
 			rows.append((item, menu))
 	return rows
+
+
+def _more(supplement, money):
+	"""What a dish costs more than the menu, written beside its name: nothing when it costs no more."""
+	return f" (+{money(supplement)})" if supplement > 0 else ""
 
 
 def _menu_title(item):
