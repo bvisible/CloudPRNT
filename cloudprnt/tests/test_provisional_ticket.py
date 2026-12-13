@@ -394,14 +394,13 @@ class RealTill(RolledBack):
 			(self.till_excl, self.restaurant, 0),
 			(self.other_till, self.other_restaurant, 1),
 		):
-			self.insert(
-				"POS Settings",
-				pos_profile=profile,
-				enabled=1,
-				enable_restaurant_mode=1,
-				restaurant=restaurant,
-				tax_inclusive=inclusive,
-			)
+			values = {"enabled": 1, "enable_restaurant_mode": 1, "restaurant": restaurant, "tax_inclusive": inclusive}
+			# POS Next makes a till's POS Settings with its profile (one record per till): they are set, not made again
+			settings = frappe.db.get_value("POS Settings", {"pos_profile": profile}, "name")
+			if settings:
+				frappe.db.set_value("POS Settings", settings, values)
+			else:
+				self.insert("POS Settings", pos_profile=profile, **values)
 		room = self.insert("Restaurant Area", restaurant=self.restaurant, area_name=f"{T} Room")
 		self.table = self.insert("Restaurant Table", area=room, table_name=f"{T} T5")
 		other_room = self.insert("Restaurant Area", restaurant=self.other_restaurant, area_name=f"{T} Room")

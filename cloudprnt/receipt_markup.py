@@ -12,7 +12,7 @@ import re
 
 import frappe
 from frappe import _
-from frappe.utils import flt, fmt_money, formatdate
+from frappe.utils import cint, flt, fmt_money, formatdate
 from PIL import Image
 
 #: Characters a line holds in font A, by paper width (12-dot characters on a 203 dpi head).
@@ -52,7 +52,13 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 	lines.append(f"{_('Currency')}: {currency}")
 	lines += ["", rule]
 
-	for item in doc.items:
+	# //// Neoffice — a guest's menu is ONE line on the paper: its name and price, the dishes beneath without a price (gastro menus, layer 1, 13.12.2026)
+	for item, menu in menu_rows(doc.items):
+		if menu:
+			lines.append(f"[bold: on]{_text(menu.title)}[bold: off]")
+			lines.append(_column(f"1 x {money(menu.total)}", money(menu.total)))
+			lines += [f"   {_text(dish)}" for dish in menu.dishes]
+			continue
 		label = item.item_name or item.item_code
 		if item.item_name and not _same(item.item_code, item.item_name):
 			label = f"{item.item_name} ({item.item_code})"
@@ -206,6 +212,49 @@ def _column(left, right):
 def _qty(value):
 	value = flt(value)
 	return str(int(value)) if value == int(value) else f"{value:g}"
+
+
+def menu_rows(items):
+	"""The lines of a note as the customer reads them, as `(line, menu)` pairs in order.
+
+	The till keeps one line per dish and tags the lines of one guest's menu with the same `menu_group` (gastro menus, layer 1).
+	On the paper each group is ONE row: `line` is its first line and `menu` holds `title` (the menu's name, from the
+	« [Menu] Course » instruction its lines carry), `total` (what the guest is charged: the sum of its lines, an offered line
+	counting nothing), `dishes` (the names to print beneath, without a price) and `offered` (the menu is free because it was
+	given). Any other line comes back as `(line, None)`, in place.
+	"""
+	groups = {}
+	for item in items:
+		if item.get("menu_group"):
+			groups.setdefault(item.get("menu_group"), []).append(item)
+	rows, done = [], set()
+	for item in items:
+		group = item.get("menu_group")
+		if not group:
+			rows.append((item, None))
+		elif group not in done:
+			done.add(group)
+			members = groups[group]
+			given = any(cint(member.get("posa_is_offered")) for member in members)
+			total = flt(sum(0 if cint(member.get("posa_is_offered")) else flt(member.get("amount")) for member in members), 2)
+			menu = frappe._dict(
+				title=_menu_title(item),
+				total=total,
+				dishes=[member.get("item_name") or member.get("item_code") for member in members],
+				offered=given and not total,
+			)
+			rows.append((item, menu))
+	return rows
+
+
+def _menu_title(item):
+	"""The menu's name: what stands between the first [ and the next ] of its line's instruction, else « Menu »."""
+	text = (item.get("posa_special_instructions") or "").strip()
+	if text.startswith("[") and "]" in text:
+		title = text[1 : text.index("]")].strip()
+		if title:
+			return title
+	return _("Menu")
 
 
 def _same(code, name):

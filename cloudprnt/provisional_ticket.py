@@ -35,7 +35,17 @@ from cloudprnt import print_queue_manager as jobs
 from cloudprnt.api import _printer_for_profile
 from cloudprnt.kitchen_ticket import _modifiers, _plain, _where
 from cloudprnt.printers import get_printer
-from cloudprnt.receipt_markup import LINE_CHARS, _column, _qty, _text, _width, charged_taxes, printable, vat_lines
+from cloudprnt.receipt_markup import (
+	LINE_CHARS,
+	_column,
+	_qty,
+	_text,
+	_width,
+	charged_taxes,
+	menu_rows,
+	printable,
+	vat_lines,
+)
 
 #: What the ticket reads of a line the till sends (the fields of its payment's lines: useInvoice.formatItemsForSubmission).
 LINE_FIELDS = (
@@ -55,6 +65,8 @@ LINE_FIELDS = (
 	"posa_special_instructions",
 	# A row offered by the cashier (NeoResto lot 1, task 24): it charges nothing and says « Offered »
 	"posa_is_offered",
+	# //// Neoffice — the lines of one guest's menu share a group: the ticket shows the menu once (gastro menus, layer 1, 13.12.2026)
+	"menu_group",
 )
 
 
@@ -78,7 +90,7 @@ RATE_WINDOW_SECONDS = 60
 
 #: How the fields of a line the till sends are read.
 NUMBER_FIELDS = ("qty", "rate", "price_list_rate", "conversion_factor", "discount_percentage", "discount_amount")
-TEXT_FIELDS = ("item_name", "uom", "warehouse", "posa_item_modifiers", "posa_special_instructions")
+TEXT_FIELDS = ("item_name", "uom", "warehouse", "posa_item_modifiers", "posa_special_instructions", "menu_group")
 FLAG_FIELDS = ("is_free_item", "is_rate_manually_edited", "posa_is_offered")
 
 
@@ -547,7 +559,14 @@ def get_provisional_ticket_markup(doc, paper_width=80, paid=0):
 		f"{_('Date')}: {formatdate(now.date())} {now.strftime('%H:%M')}",
 		rule,
 	]
-	for line in doc.items:
+	# //// Neoffice — a guest's menu is ONE line on the ticket: its name and price, the dishes beneath without a price (gastro menus, layer 1, 13.12.2026)
+	for line, menu in menu_rows(doc.items):
+		if menu:
+			_fit(out, f"1 x {_cut(menu.title, MAX_NAME_CHARS)}", money(menu.total), chars)
+			out += [f"   {_text(_cut(dish, MAX_NAME_CHARS))}" for dish in menu.dishes]
+			if menu.offered:
+				out.append(f"   {_text(_('Offered', context='Given for free'))}")
+			continue
 		offered = cint(line.get("posa_is_offered"))
 		name = _cut(line.item_name or line.item_code, MAX_NAME_CHARS)
 		_fit(out, f"{_qty(line.qty)} x {name}", money(0 if offered else line.amount), chars)
