@@ -116,6 +116,13 @@ def printer_for_mac(mac):
 	return None
 
 
+def a_row_waits_for_its_printer():
+	"""Whether a paired row (it has its account) has not met its printer yet: it holds no MAC address.
+
+	A row made by « Add a printer » is in this state until its printer signs in with the credentials it was given."""
+	return any(row.device_user and not normalize_mac(row.mac_address) for row in all_printers())
+
+
 def printer_for_user(user):
 	if not user or user == "Guest":
 		return None

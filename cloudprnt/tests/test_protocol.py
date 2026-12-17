@@ -96,6 +96,10 @@ class TestProtocol(FrappeTestCase):
 		printer_request("DELETE", self.first_user, query={"mac": MAC, "token": token, "code": "200 OK"})
 
 	def test_an_unknown_printer_gets_no_job_and_is_shown_for_pairing(self):
+		# With every row already met by its printer: while one still waits for its printer, an unknown one is asked for
+		# credentials instead (test_a_new_printer_is_asked_for_its_credentials_when_a_row_waits_for_it).
+		self.bind()
+		update_printer(self.second["printer"], {"mac_address": "00:11:62:77:77:02"})
 		code, answer = poll("Guest", mac=STRANGER_MAC)
 		self.assertEqual((code, answer), (200, {"jobReady": False}))
 		macs = [entry["mac_address"] for entry in get_discovered_printers()["printers"]]

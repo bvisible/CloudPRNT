@@ -27,7 +27,7 @@ from frappe.rate_limiter import rate_limit
 from frappe.utils import now_datetime
 from werkzeug.wrappers import Response
 
-from cloudprnt import broker, render
+from cloudprnt import broker, printers, render
 from cloudprnt import print_queue_manager as jobs
 from cloudprnt.printer_discovery import forget, note_unpaired_printer
 from cloudprnt.printers import normalize_mac, plain_text, printer_for_mac, printer_for_user, update_printer
@@ -190,8 +190,12 @@ def _unpaired(mac, body):
 	# Anyone may post a poll: what it says of itself is kept as short plain text (printer_discovery bounds it too).
 	note_unpaired_printer(mac, _request_ip(), plain_text(body.get("clientType")), signed_in_as)
 	row = printer_for_mac(mac)
-	if row and row.device_user and frappe.session.user == "Guest":
+	if frappe.session.user == "Guest" and (
+		(row and row.device_user) or (row is None and printers.a_row_waits_for_its_printer())
+	):
 		# A paired printer that sent no credentials: challenge it, as a printer may wait for one to send them.
+		# So is a printer nobody knows while a row made by « Add a printer » waits for its first sign-in: that row has
+		# no MAC address yet, and a Star printer sends its credentials only to a challenge.
 		return _challenge()
 	return _json({"jobReady": False})
 
