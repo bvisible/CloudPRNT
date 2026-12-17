@@ -4,7 +4,14 @@
 const SETTINGS_METHODS = "cloudprnt.cloudprnt.doctype.cloudprnt_settings.cloudprnt_settings";
 
 frappe.ui.form.on("CloudPRNT Settings", {
+	onload(frm) {
+		sync_default_printer(frm);
+	},
+	printers_remove(frm) {
+		sync_default_printer(frm);
+	},
 	refresh(frm) {
+		sync_default_printer(frm);
 		frm.set_intro(
 			__("Printers are configured with their own credentials: use Add a printer, then follow the steps it shows."),
 			"blue"
@@ -17,6 +24,22 @@ frappe.ui.form.on("CloudPRNT Settings", {
 		frm.add_custom_button(__("Open the cash drawer"), () => open_drawer(frm), group);
 	},
 });
+
+// The default printer is a choice among the printers of the table, empty when none is left: a row that is
+// deleted takes its name out of the choice, so the field never keeps the name of a row that is gone.
+// A row not saved yet has no name the server knows: it cannot be chosen before the first save.
+function sync_default_printer(frm) {
+	const saved = (frm.doc.printers || []).filter((row) => !row.__islocal);
+	const options = [{ label: "", value: "" }, ...saved.map((row) => ({
+		label: frappe.utils.escape_html(row.label || row.mac_address || ""),
+		value: row.name,
+	}))];
+	frm.set_df_property("default_printer", "options", options);
+	if (frm.doc.default_printer && !saved.some((row) => row.name === frm.doc.default_printer)) {
+		frm.set_value("default_printer", "");
+	}
+	frm.refresh_field("default_printer");
+}
 
 // A label is the user's text and a Select option's label is inserted as HTML: it is escaped.
 function printer_options(frm) {

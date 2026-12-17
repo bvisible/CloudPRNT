@@ -21,6 +21,7 @@ class CloudPRNTSettings(Document):
 				frappe.throw(_("{0} must start with http:// or https://").format(_(self.meta.get_label(field))))
 		self._keep_what_printers_reported()
 		self._check_printers()
+		self._drop_a_default_whose_row_is_gone()
 
 	def on_update(self):
 		# Not set when the settings are saved without validation (the first save, at app install).
@@ -49,6 +50,13 @@ class CloudPRNTSettings(Document):
 				if field == "mac_address" and not saved.get(field):
 					continue  # set by hand before the printer ever signed in
 				row.set(field, saved.get(field))
+
+	def _drop_a_default_whose_row_is_gone(self):
+		"""The default printer names a row of the table. A row that was deleted leaves its name behind: the next save
+		asked for « Default Printer: <name> » that nobody could find, and the person could not clear it (the field
+		was a link to a row of a table, which a client account may neither search nor open). The name goes with its row."""
+		if self.default_printer and self.default_printer not in {row.name for row in self.printers}:
+			self.default_printer = None
 
 	def _check_printers(self):
 		macs, profiles = {}, {}
