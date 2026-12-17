@@ -272,14 +272,22 @@ def _same(code, name):
 	return squash(code) == squash(name)
 
 
+# Added by the Address doctype of a Neoffice site, not by Frappe: read only where the field exists.
+HOUSE_NUMBER_FIELD = "custom_house_number"
+
+
 def _company_addresses(company):
 	lines = []
+	has_number = bool(frappe.get_meta("Address").has_field(HOUSE_NUMBER_FIELD))
+	fields = ["address_line1", "address_line2", "city", "pincode"] + ([HOUSE_NUMBER_FIELD] if has_number else [])
 	for address in frappe.get_all(
 		"Address",
 		filters={"is_your_company_address": 1, "link_doctype": "Company", "link_name": company},
-		fields=["address_line1", "address_line2", "city", "pincode"],
+		fields=fields,
 	):
-		parts = [address.address_line1, address.address_line2, " ".join(filter(None, [address.pincode, address.city]))]
+		# The house number lives in its own field on a company address: without it the ticket read "Rte de Ferret".
+		street = " ".join(filter(None, [address.address_line1, address.get(HOUSE_NUMBER_FIELD) if has_number else None]))
+		parts = [street, address.address_line2, " ".join(filter(None, [address.pincode, address.city]))]
 		lines.append(" ".join(part for part in parts if part))
 	return lines
 
