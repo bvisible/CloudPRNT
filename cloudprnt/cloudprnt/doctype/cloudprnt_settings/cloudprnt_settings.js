@@ -7,9 +7,6 @@ frappe.ui.form.on("CloudPRNT Settings", {
 	onload(frm) {
 		sync_default_printer(frm);
 	},
-	printers_remove(frm) {
-		sync_default_printer(frm);
-	},
 	refresh(frm) {
 		sync_default_printer(frm);
 		frm.set_intro(
@@ -22,6 +19,17 @@ frappe.ui.form.on("CloudPRNT Settings", {
 		frm.add_custom_button(__("Detected printers"), () => show_detected(frm), group);
 		frm.add_custom_button(__("Test print"), () => test_print(frm), group);
 		frm.add_custom_button(__("Open the cash drawer"), () => open_drawer(frm), group);
+	},
+});
+
+// Frappe triggers the events of a table on the doctype of its ROWS, not on the form's: a deleted row empties the default
+// printer when it was the default, and a label that is typed shows in the choice.
+frappe.ui.form.on("CloudPRNT Printers", {
+	printers_remove(frm) {
+		sync_default_printer(frm);
+	},
+	label(frm) {
+		sync_default_printer(frm);
 	},
 });
 
