@@ -21,6 +21,11 @@ from cloudprnt.printers import PRINTER, SETTINGS, get_printer, update_printer
 ROLE = "CloudPRNT Device"
 DOMAIN = "cloudprnt.invalid"
 PROTOCOL_PATH = "/api/method/cloudprnt.protocol.serve"
+# The address a printer is given: nginx sends it to PROTOCOL_PATH (server_configs/nginx/cloudprnt.conf of the devops
+# tool) and serves cloudprnt-setting.json from the folder of this address, where an instant-printing printer asks for
+# it. The long address would put that file out of the printer's reach. The long address still works for printers
+# already set up with it.
+PRINTER_PATH = "/cloudprnt"
 
 
 def ensure_role():
@@ -30,7 +35,7 @@ def ensure_role():
 
 
 def server_url():
-	return frappe.utils.get_url(PROTOCOL_PATH)
+	return frappe.utils.get_url(PRINTER_PATH)
 
 
 def account_of(printer_name):
