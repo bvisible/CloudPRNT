@@ -60,7 +60,7 @@ class TestAStationThatPrintsAtSend(PrintAtSendCase):
 		tickets = self.kitchen(self.send())
 
 		self.assertEqual(len(tickets), 1)
-		self.assertIn("Steak", tickets[0].markup)
+		self.assertIn("1 x Soup", tickets[0].markup)
 
 
 class TestWhichStationsPrintOnRequestOnly(FrappeTestCase):
