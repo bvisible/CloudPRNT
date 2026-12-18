@@ -11,7 +11,13 @@ import frappe
 from frappe.utils import cint
 
 from cloudprnt import guards
-from cloudprnt.kitchen_ticket import TEXT_SIZES, paper_only_stations, text_size_of, ticket_per_family_stations
+from cloudprnt.kitchen_ticket import (
+	TEXT_SIZES,
+	manual_print_stations,
+	paper_only_stations,
+	text_size_of,
+	ticket_per_family_stations,
+)
 from cloudprnt.printers import SETTINGS, all_printers, stations_of
 
 DRAWER_RULES = ("Cash payments", "Always", "Never")
@@ -41,6 +47,7 @@ def get_till_printing(pos_profile):
 	stations = []
 	paper = paper_only_stations()
 	per_family = ticket_per_family_stations()
+	on_request = manual_print_stations()
 	if frappe.db.exists("DocType", "Preparation Station"):
 		# `station` is the name the printer rows keep, `station_name` what a person reads: POS Next names a new station
 		# by a hash, and the same label can exist in two restaurants, so the till lists its own restaurant's only
@@ -64,6 +71,8 @@ def get_till_printing(pos_profile):
 					"text_size": text_size_of(station.name),
 					# //// Neoffice — one ticket for each family of a send (« 1/3 STARTERS »), instead of one ticket with sections
 					"ticket_per_family": 1 if station.name in per_family else 0,
+					# //// Neoffice — 0: nothing comes out by itself at this station, its screen's copy button prints (18.12.2026)
+					"print_at_send": 0 if station.name in on_request else 1,
 				}
 			)
 	return {
@@ -96,13 +105,15 @@ def set_till_printing(
 	paper_only=None,
 	text_size=None,
 	ticket_per_family=None,
+	print_at_send=None,
 ):
 	"""Set how till `pos_profile` prints: its receipt printer (None: none), whether receipts print by themselves
 	when a sale is validated, when the drawer opens with a receipt, the printer of each preparation station
 	({station: printer row or None}), which stations work on paper alone ({station: 0 or 1}: no screen, the
 	ticket is all the kitchen reads; a station with no printer cannot be), and the size of the writing of each
 	station's kitchen tickets ({station: Large, Medium or Small}), and which stations print a ticket for each
-	family of a send ({station: 0 or 1})."""
+	family of a send ({station: 0 or 1}), and which stations print by themselves when an order is sent
+	({station: 0 or 1}: 0 keeps the printer for the copy button of the station's screen)."""
 	guards.require("CloudPRNT Settings", "write")
 	if isinstance(stations, str):
 		stations = json.loads(stations or "{}")
@@ -112,6 +123,8 @@ def set_till_printing(
 		text_size = json.loads(text_size or "{}")
 	if isinstance(ticket_per_family, str):
 		ticket_per_family = json.loads(ticket_per_family or "{}")
+	if isinstance(print_at_send, str):
+		print_at_send = json.loads(print_at_send or "{}")
 	settings = frappe.get_doc(SETTINGS)
 	for row in settings.printers:
 		if row.pos_profile == pos_profile and row.name != receipt_printer:
@@ -135,6 +148,8 @@ def set_till_printing(
 		_write_text_size(text_size)
 	if ticket_per_family:
 		_write_ticket_per_family(ticket_per_family)
+	if print_at_send:
+		_write_print_at_send(print_at_send)
 	return get_till_printing(pos_profile)
 
 
@@ -170,6 +185,18 @@ def _write_text_size(sizes):
 	for station, size in sizes.items():
 		if size in TEXT_SIZES and frappe.db.exists("Preparation Station", station):
 			frappe.db.set_value("Preparation Station", station, "ticket_text_size", size)
+
+
+# //// Neoffice — added function (no upstream equivalent): the « print at send » flag of a station, written from the till's Printing settings (18.12.2026)
+def _write_print_at_send(flags):
+	"""Write the « print at send » flag on the Preparation Station rows, when POS Next has the field."""
+	if not frappe.db.exists("DocType", "Preparation Station"):
+		return
+	if not frappe.db.has_column("Preparation Station", "print_at_send"):
+		return
+	for station, flag in flags.items():
+		if frappe.db.exists("Preparation Station", station):
+			frappe.db.set_value("Preparation Station", station, "print_at_send", 1 if cint(flag) else 0)
 
 
 def _write_ticket_per_family(flags):

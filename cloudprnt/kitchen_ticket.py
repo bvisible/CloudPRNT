@@ -126,7 +126,9 @@ def on_kitchen_send(invoice, batch=None):
 	added = frappe.flags.get("kitchen_additions") or {}
 	new = {key: qty - printed.get(key, 0) for key, qty in at_kitchen.items() if qty - printed.get(key, 0) > 0}
 	per_family = ticket_per_family_stations()
-	for station in sorted({first_line[key].preparation_station for key in new}):
+	# //// Neoffice — a station that prints on request only (`print_at_send` off) keeps its printer for the copy of its screen but prints nothing by itself (18.12.2026)
+	on_request = manual_print_stations()
+	for station in sorted({first_line[key].preparation_station for key in new} - on_request):
 		row = _printer_for_station(station)
 		if not row:
 			continue
@@ -167,7 +169,8 @@ def _cancel_what_was_taken_back(doc, printed, present):
 	quantity): `printed` is what the kitchen tickets of the order printed, `present` what the order holds now, per dish. It is written
 	down as a negative quantity, so that the next send counts what the kitchen really holds and a dish put back prints again."""
 	gone = {key: qty - present.get(key, 0) for key, qty in printed.items() if qty - present.get(key, 0) > 0}
-	for station in sorted({key.split("|", 1)[0] for key in gone} - {""}):
+	# //// Neoffice — no cancellation ticket either at a station that prints on request only (`print_at_send` off, 18.12.2026)
+	for station in sorted({key.split("|", 1)[0] for key in gone} - {""} - manual_print_stations()):
 		row = _printer_for_station(station)
 		if not row:
 			continue
@@ -445,6 +448,18 @@ def ticket_per_family_stations():
 	if not frappe.db.has_column("Preparation Station", "ticket_per_family"):
 		return set()
 	return set(frappe.get_all("Preparation Station", filters={"ticket_per_family": 1}, pluck="name"))
+
+
+# //// Neoffice — added function (no upstream equivalent): which stations print only when a person asks (18.12.2026)
+def manual_print_stations():
+	"""The preparation stations that print nothing by themselves (POS Next field `print_at_send` off): their printer stays set, so the copy button of
+	their screen prints, but a send puts no ticket on the paper. A station that works on paper alone always prints (its ticket is all the kitchen
+	reads); none when POS Next does not know the field."""
+	if not frappe.db.exists("DocType", "Preparation Station"):
+		return set()
+	if not frappe.db.has_column("Preparation Station", "print_at_send"):
+		return set()
+	return set(frappe.get_all("Preparation Station", filters={"print_at_send": 0}, pluck="name")) - paper_only_stations()
 
 
 def _tickets(per_family, lines):
