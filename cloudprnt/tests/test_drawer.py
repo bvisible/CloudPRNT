@@ -198,6 +198,7 @@ class TestTillStations(FrappeTestCase):
 			patch.object(till, "paper_only_stations", return_value=set()),
 			patch.object(till, "text_size_of", return_value="Medium"),
 			patch.object(till, "ticket_per_family_stations", return_value=set()),
+			patch.object(till, "manual_print_stations", return_value=set()),
 			patch.object(frappe, "get_all", get_all),
 			patch.object(frappe.db, "exists", exists),
 		):
