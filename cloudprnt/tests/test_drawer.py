@@ -217,6 +217,7 @@ class TestTillStations(FrappeTestCase):
 					"paper_only": 0,
 					"text_size": "Medium",
 					"ticket_per_family": 0,
+					"print_at_send": 1,
 				}
 			],
 		)
