@@ -124,7 +124,10 @@ def set_till_printing(
 	if isinstance(ticket_per_family, str):
 		ticket_per_family = json.loads(ticket_per_family or "{}")
 	if isinstance(print_at_send, str):
-		print_at_send = json.loads(print_at_send or "{}")
+		try:
+			print_at_send = json.loads(print_at_send or "{}")
+		except ValueError:
+			print_at_send = None
 	settings = frappe.get_doc(SETTINGS)
 	for row in settings.printers:
 		if row.pos_profile == pos_profile and row.name != receipt_printer:
@@ -194,9 +197,14 @@ def _write_print_at_send(flags):
 		return
 	if not frappe.db.has_column("Preparation Station", "print_at_send"):
 		return
+	if not isinstance(flags, dict):
+		return
 	for station, flag in flags.items():
+		# Only a plain 0 or 1 is a choice; anything else is not written (a string would read as 0 and silence a station)
+		if str(flag) not in ("0", "1"):
+			continue
 		if frappe.db.exists("Preparation Station", station):
-			frappe.db.set_value("Preparation Station", station, "print_at_send", 1 if cint(flag) else 0)
+			frappe.db.set_value("Preparation Station", station, "print_at_send", int(str(flag)))
 
 
 def _write_ticket_per_family(flags):

@@ -115,3 +115,23 @@ class TestWritingTheSetting(FrappeTestCase):
 			_write_print_at_send({"Kitchen": 0})
 
 		set_value.assert_not_called()
+
+	def test_a_value_that_is_not_zero_or_one_is_left_alone(self):
+		with (
+			patch("cloudprnt.till.frappe.db.exists", return_value=True),
+			patch("cloudprnt.till.frappe.db.has_column", return_value=True),
+			patch("cloudprnt.till.frappe.db.set_value") as set_value,
+		):
+			_write_print_at_send({"Kitchen": "x", "Bar": 7, "Pass": None})
+
+		set_value.assert_not_called()
+
+	def test_something_that_is_not_a_map_of_stations_writes_nothing(self):
+		with (
+			patch("cloudprnt.till.frappe.db.exists", return_value=True),
+			patch("cloudprnt.till.frappe.db.has_column", return_value=True),
+			patch("cloudprnt.till.frappe.db.set_value") as set_value,
+		):
+			_write_print_at_send(["Kitchen"])
+
+		set_value.assert_not_called()
