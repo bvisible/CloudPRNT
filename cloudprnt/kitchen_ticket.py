@@ -165,28 +165,28 @@ def on_kitchen_move(source, target, lines, left):
 	dishes that are cooking), and the order they left prints them as taken back at its next save (a cancellation of dishes nobody cancelled). Units are
 	alike: what `source` printed beyond what it keeps is what went. Written down as rows with no ticket (`record_kitchen_rows`).
 	"""
+	printed = printed_quantities(source)
 	moved = {}
 	for line in lines or []:
 		if line.get("preparation_station"):
 			key = dish_key(line)
 			moved[key] = moved.get(key, 0) + flt(line.get("qty"))
-	if not moved:
-		return
 	kept = {}
 	for line in left or []:
 		if line.get("preparation_station"):
 			key = dish_key(line)
 			kept[key] = kept.get(key, 0) + flt(line.get("qty"))
-	printed = printed_quantities(source)
 	carried = {}
 	for key, qty in moved.items():
 		went = min(qty, printed.get(key, 0) - kept.get(key, 0))
 		if went > 0:
 			carried[key] = went
-	if not carried:
-		return
-	if left:
-		jobs.record_kitchen_rows(source, {key: -qty for key, qty in carried.items()})
+	if not left:
+		# The order is gone, and the till gives its name to the next order it makes: nothing it printed stays to be counted
+		leaving = {key: -qty for key, qty in printed.items() if qty}
+	else:
+		leaving = {key: -qty for key, qty in carried.items()}
+	jobs.record_kitchen_rows(source, leaving)
 	jobs.record_kitchen_rows(target, carried)
 
 

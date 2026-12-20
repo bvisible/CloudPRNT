@@ -23,6 +23,8 @@ class LedgerQueue(FakeQueue):
 		self.ledger = []
 
 	def record(self, reference_name, kitchen_rows, reference_doctype="Sales Invoice"):
+		if not kitchen_rows:
+			return
 		self.ledger.append(frappe._dict(reference_name=reference_name, kitchen_rows=kitchen_rows))
 
 	def printed(self, invoice):
@@ -121,35 +123,29 @@ class TestWhatTheKitchenPrintedGoesWithTheLines(MoveCase):
 
 
 class TestTheWayBack(MoveCase):
-	def test_the_lines_that_go_back_take_what_was_printed_with_them_and_the_note_that_is_gone_is_not_written_to(
-		self,
-	):
+	def test_the_lines_that_go_back_take_what_was_printed_with_them_and_the_note_that_is_gone_is_left_at_zero(self):
 		self.move([("Steak", 1), ("Soup", 1)])
-		before = len(self.queue.ledger)
 
-		# The note they came to is deleted when its last line leaves: nothing stays on it
-		moved = [frappe._dict(row) for row in self.second.items]
-		for row in moved:
-			self.first.items.append(row)
-		self.second.items = []
-		on_kitchen_move(self.second.name, self.first.name, moved, [])
+		self.give_everything_back()
 
-		self.assertEqual(
-			len(self.queue.ledger),
-			before + 1,
-			"only the order that stays is written to",
-		)
-		self.assertEqual(self.queue.ledger[-1].reference_name, self.first.name)
-		self.assertEqual(
-			self.sends(self.first),
-			[],
-			"the whole meal is back and nothing is printed or cancelled",
-		)
+		self.assertEqual(self.sends(self.first), [], "the whole meal is back and nothing is printed or cancelled")
 		self.assertEqual(self.printed_of(self.first), {"Steak": 2, "Salad": 1, "Soup": 1})
+		self.assertEqual(self.printed_of(self.second), {}, "nothing is left to count on an order that is gone")
 
-	def test_a_part_given_back_while_the_other_note_stays_moves_the_count_both_ways(
-		self,
-	):
+	def test_an_order_made_again_under_the_name_of_a_deleted_one_starts_from_nothing(self):
+		"""The till gives the name of a deleted order to the next one it makes: the lines ticked, a window closed unpaid, ticked again."""
+		self.move([("Steak", 1), ("Soup", 1)])
+		self.give_everything_back()
+		again = an_order([])
+		again.name = self.second.name
+
+		self.move([("Steak", 1), ("Soup", 1)], target=again)
+
+		self.assertEqual(self.printed_of(again), {"Steak": 1, "Soup": 1}, "what the first order printed counts once, not twice")
+		self.assertEqual(self.sends(again), [], "paying it cancels nothing")
+		self.assertEqual(self.sends(self.first), [])
+
+	def test_a_part_given_back_while_the_other_note_stays_moves_the_count_both_ways(self):
 		self.move([("Steak", 1), ("Soup", 1)])
 
 		self.move([("Steak", 1)], source=self.second, target=self.first)
@@ -158,3 +154,10 @@ class TestTheWayBack(MoveCase):
 		self.assertEqual(self.printed_of(self.second), {"Soup": 1})
 		self.assertEqual(self.sends(self.first), [])
 		self.assertEqual(self.sends(self.second), [])
+
+	def give_everything_back(self):
+		"""The lines of the second note go back and the note is deleted: nothing stays on it."""
+		moved = [frappe._dict(row) for row in self.second.items]
+		self.first.items.extend(moved)
+		self.second.items = []
+		on_kitchen_move(self.second.name, self.first.name, moved, [])
