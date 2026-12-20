@@ -44,6 +44,10 @@ pos_next_kitchen_send = ["cloudprnt.kitchen_ticket.on_kitchen_send"]
 # POS Next calls this when a table's draft order that had been at the kitchen is deleted: what the printers printed comes out cancelled.
 pos_next_kitchen_void = ["cloudprnt.kitchen_ticket.on_kitchen_void"]
 
+# POS Next calls this when lines of a table's open order move to another order of the table (a part of the ticket paid, or given back):
+# what the printers printed of them goes with them, so that neither order prints them again nor cancels them.
+pos_next_kitchen_move = ["cloudprnt.kitchen_ticket.on_kitchen_move"]
+
 # POS Next calls these from the kitchen's and the runner's screens (their printer button): print a copy of a ticket, follow it,
 # and tell which stations have a printer at all. A copy is not a send: it never changes what the next send prints.
 pos_next_kitchen_reprint = ["cloudprnt.kitchen_ticket.on_kitchen_reprint"]

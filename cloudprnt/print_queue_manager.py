@@ -84,6 +84,33 @@ def enqueue(
 	)
 
 
+def record_kitchen_rows(reference_name, kitchen_rows, reference_doctype="Sales Invoice"):
+	"""Write down what the kitchen tickets of an order printed, with no ticket: {dish: quantity}, a negative quantity taking some back.
+
+	//// Neoffice — the lines of a table's order that move to another order (a part of the ticket paid) take with them what the kitchen printed of them: the
+	order they join has no ticket of its own, so its next save would print them again. The row is born Printed and holds nothing to print: no printer is ever
+	given it, and the sum of `kitchen_rows` (`kitchen_ticket.printed_quantities`) is the only thing that reads it.
+	"""
+	if not kitchen_rows:
+		return None
+	job = frappe.get_doc(
+		{
+			"doctype": DOCTYPE,
+			"job_token": uuid.uuid4().hex,
+			"status": "Printed",
+			"printed_at": now_datetime(),
+			"reference_doctype": reference_doctype,
+			"reference_name": reference_name,
+			"invoice_name": reference_name if reference_doctype in ("POS Invoice", "Sales Invoice") else None,
+			"kitchen_rows": json.dumps(kitchen_rows, ensure_ascii=False),
+		}
+	)
+	# The order may be a draft the till rewrites, or one that is just gone: the row says what it says
+	job.flags.ignore_links = True
+	job.insert(ignore_permissions=True)
+	return job.job_token
+
+
 def add_job_to_queue(job_token, printer_mac, invoice_name=None, job_data=None, media_types=None):
 	"""Queue a job the way callers written before enqueue() do (the payments app's terminal receipt).
 

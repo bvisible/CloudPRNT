@@ -157,6 +157,39 @@ def on_kitchen_send(invoice, batch=None):
 			)
 
 
+def on_kitchen_move(source, target, lines, left):
+	"""Hook pos_next_kitchen_move: `lines` of table order `source` were moved to order `target` of the same table (a part of the ticket paid, or given
+	back); `left` is what stays on `source` (nothing when it was deleted). What the tickets printed of those dishes goes with them.
+
+	//// Neoffice — a kitchen ticket is counted per order. Without this the order the lines join prints them as new at its next save (a second ticket for
+	dishes that are cooking), and the order they left prints them as taken back at its next save (a cancellation of dishes nobody cancelled). Units are
+	alike: what `source` printed beyond what it keeps is what went. Written down as rows with no ticket (`record_kitchen_rows`).
+	"""
+	moved = {}
+	for line in lines or []:
+		if line.get("preparation_station"):
+			key = dish_key(line)
+			moved[key] = moved.get(key, 0) + flt(line.get("qty"))
+	if not moved:
+		return
+	kept = {}
+	for line in left or []:
+		if line.get("preparation_station"):
+			key = dish_key(line)
+			kept[key] = kept.get(key, 0) + flt(line.get("qty"))
+	printed = printed_quantities(source)
+	carried = {}
+	for key, qty in moved.items():
+		went = min(qty, printed.get(key, 0) - kept.get(key, 0))
+		if went > 0:
+			carried[key] = went
+	if not carried:
+		return
+	if left:
+		jobs.record_kitchen_rows(source, {key: -qty for key, qty in carried.items()})
+	jobs.record_kitchen_rows(target, carried)
+
+
 def on_kitchen_void(invoice):
 	"""Hook pos_next_kitchen_void: table order `invoice`, a draft that had lines at the kitchen, is being deleted. Every dish whose
 	ticket came out comes out cancelled, on the printer of its station; what never came out is left alone."""
