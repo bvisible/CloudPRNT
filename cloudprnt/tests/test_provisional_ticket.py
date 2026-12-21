@@ -311,7 +311,9 @@ class RealTill(RolledBack):
 			if group and warehouse and mode:
 				company = name
 				break
-		price_list = frappe.db.get_value("Price List", {"selling": 1, "enabled": 1}, "name")
+		# A list in the company's own money: another currency makes each sale ask its rate of the internet
+		own_money = {"selling": 1, "enabled": 1, "currency": frappe.get_cached_value("Company", company, "default_currency")}
+		price_list = frappe.db.get_value("Price List", own_money, "name")
 		if not (company and group and warehouse and mode and price_list):
 			raise unittest.SkipTest("The site has no company with books, warehouse, payment mode and price list")
 		self.company = company
@@ -1135,6 +1137,9 @@ class TestAHandSetPrice(RealTill):
 		return self.order([line])
 
 	def test_a_till_that_forbids_rate_edits_refuses_a_price_set_by_hand_as_the_payment_does(self):
+		# A priced item: one without a price in the till's list takes the amount typed, whatever the till says (POS Next)
+		price_list = frappe.db.get_value("POS Profile", self.till, "selling_price_list")
+		self.insert("Item Price", item_code=self.steak, price_list=price_list, price_list_rate=38.5)
 		order = self.hand_set(30)
 		before = frappe.db.count(jobs.DOCTYPE)
 		with self.assertRaises(frappe.ValidationError) as refused:

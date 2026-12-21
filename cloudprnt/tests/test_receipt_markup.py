@@ -10,7 +10,15 @@ from frappe.utils import fmt_money
 
 from PIL import Image
 
-from cloudprnt.receipt_markup import _column, _param, _text, flatten_for_paper, get_receipt_markup, printable
+from cloudprnt.receipt_markup import (
+	_column,
+	_param,
+	_text,
+	flatten_for_paper,
+	get_receipt_markup,
+	printable,
+	vat_lines,
+)
 from cloudprnt.tests.hostile_text import CLEAN, HOSTILE, unsafe_characters
 
 
@@ -86,6 +94,26 @@ class TestReceiptMarkup(FrappeTestCase):
 		self.assertNotIn("VAT 8.1%", markup, "the row's own description is not the label")
 		self.assertNotIn(frappe._("Net Total"), markup, "prices include the tax: no net total line")
 		self.assertIn(f"{vat}: {chf(18.5)} + {chf(1.5)} = {chf(20)}", markup, "the base is the net amount of the taxed items")
+
+	def test_the_vat_of_a_mixed_sale_is_the_same_whichever_way_the_engine_keeps_the_tax_of_each_item(self):
+		"""ERPNext 15 writes it as JSON on the tax row, ERPNext 16 as rows of the sale, in memory until it is saved. Read
+		the 15 way on 16, a till's sale at two rates printed one line, the account's name, on the whole net."""
+		row = frappe._dict
+		items = [
+			row(name="i1", item_code="STEAK", item_name="Steak", qty=1, rate=50, amount=50, net_amount=46.25),
+			row(name="i2", item_code="BREAD", item_name="Bread", qty=1, rate=10, amount=10, net_amount=9.75),
+		]
+		tax = row(name="t1", description="VAT", account_head="VAT - X", rate=0, included_in_print_rate=1)
+		tax.update(tax_amount=4.0, base_tax_amount_after_discount_amount=4.0)
+		charged = ((items[0], 8.1, 3.75), (items[1], 2.6, 0.25))
+		common = {"items": items, "net_total": 56.0, "grand_total": 60.0, "rounded_total": 60.0}
+		as_json = row(tax, item_wise_tax_detail='{"STEAK": [8.1, 3.75], "BREAD": [2.6, 0.25]}')
+		saved = [row(item_row=item.name, tax_row="t1", rate=rate, amount=amount) for item, rate, amount in charged]
+		in_memory = [row(item=item, tax=tax, rate=rate, amount=amount) for item, rate, amount in charged]
+		expected = vat_lines(sale(taxes=[as_json], **common))
+		self.assertEqual([(line[1], line[2]) for line in expected], [(46.25, 3.75), (9.75, 0.25)])
+		self.assertEqual(vat_lines(sale(taxes=[tax], item_wise_tax_details=saved, **common)), expected)
+		self.assertEqual(vat_lines(sale(taxes=[tax], _item_wise_tax_details=in_memory, **common)), expected)
 
 	def test_a_tax_added_on_top_shows_the_net_total(self):
 		doc = sale()

@@ -355,7 +355,7 @@ def vat_lines(doc):
 
 	The label is « VAT 8.1 % », made from the rate ERPNext charged, never from the tax row's name (the account's, « TVA
 	8.1% - Due »). A Swiss till's template has one row per VAT account at rate 0, each item's rate coming from its item
-	tax template: the rate is read in the row's per-item detail (`item_wise_tax_detail`), else from the row's own rate.
+	tax template: the rate is read in the row's per-item detail (`_detail_of`), else from the row's own rate.
 	A row whose items carry two rates is split between them in proportion to the VAT each was charged. The amount is
 	the VAT owed (tax_owed), the base the net amount of the items charged at that rate, both after the order's
 	discount; rows at the same rate are added up. A row whose rate cannot be read (no per-item detail, no rate of its
@@ -364,7 +364,7 @@ def vat_lines(doc):
 	by_rate, unread = {}, []
 	for tax in charged_taxes(doc):
 		owed = tax_owed(tax)
-		rates = _rates_charged(tax)
+		rates = _rates_charged(tax, doc)
 		if not rates and flt(tax.get("rate")):
 			rates = {flt(tax.rate): (owed, None)}
 		if not rates:
@@ -396,14 +396,29 @@ def vat_lines(doc):
 	return lines + unread
 
 
-def _rates_charged(tax):
-	"""{rate: (VAT charged at it, {item codes})} from a tax row's per-item detail; {} when it has none."""
+def _detail_of(tax, doc):
+	"""What a tax row charged on each item, as [(item code, [rate, amount])]. ERPNext 15 writes it as JSON on the row
+	(`item_wise_tax_detail`); ERPNext 16 as rows of the document (`item_wise_tax_details`), kept in memory
+	(`_item_wise_tax_details`) as long as the document is not saved: a provisional ticket is printed from there. On 16 the
+	amounts are in the company's currency: they are weights here, their currency does not matter."""
+	in_memory = doc.get("_item_wise_tax_details") or []
+	if in_memory:
+		return [(row.item.item_code, [row.rate, row.amount]) for row in in_memory if row.tax is tax]
+	saved = doc.get("item_wise_tax_details") or []
+	if saved:
+		codes = {item.get("name"): item.get("item_code") for item in doc.get("items") or []}
+		return [(codes.get(row.item_row), [row.rate, row.amount]) for row in saved if row.tax_row == tax.get("name")]
 	try:
 		detail = json.loads(tax.get("item_wise_tax_detail") or "{}")
 	except ValueError:
-		return {}
+		return []
+	return list(detail.items()) if isinstance(detail, dict) else []
+
+
+def _rates_charged(tax, doc):
+	"""{rate: (VAT charged at it, {item codes})} from a tax row's per-item detail; {} when it has none."""
 	rates = {}
-	for item_code, value in (detail.items() if isinstance(detail, dict) else []):
+	for item_code, value in _detail_of(tax, doc):
 		if isinstance(value, list):
 			rate, amount = (value + [0, 0])[:2]
 		elif isinstance(value, dict):
