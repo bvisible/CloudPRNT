@@ -31,7 +31,9 @@ FRANCS_ACCOUNT = "_Test CloudPRNT Francs account"
 SHIFT = "_Test CloudPRNT shift of the two drawers"
 STARPRNT = "application/vnd.star.starprnt"
 HAS_POS_NEXT = bool(frappe.db.exists("DocType", "POS Opening Shift"))
-SELLER = "cashier" if frappe.db.exists("Role", "POSNext Cashier") else "sales_user"
+#: Who sells at the till: its cashier. Without POS Next there is none, and ERPNext's own rights let the accountant, not the
+#: seller, make a sale: the app's own site of tests is such a site.
+SELLER = "cashier" if frappe.db.exists("Role", "POSNext Cashier") else "accountant"
 
 needs_cputil = unittest.skipUnless(render.cputil_available(), "cputil runs on linux x86-64 only")
 
