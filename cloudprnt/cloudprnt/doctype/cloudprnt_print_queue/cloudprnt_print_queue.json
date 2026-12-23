@@ -15,6 +15,7 @@
   "printer",
   "printer_mac",
   "open_drawer",
+  "drawers",
   "buzzer",
   "drawer_sent",
   "section_delivery",
@@ -107,6 +108,12 @@
    "options": "\nstart\nend"
   },
   {
+   "fieldname": "drawers",
+   "fieldtype": "Data",
+   "label": "Drawers",
+   "read_only": 1
+  },
+  {
    "fieldname": "buzzer",
    "fieldtype": "Int",
    "label": "Buzzer Rings",
@@ -193,7 +200,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-28 19:00:00.000000",
+ "modified": "2026-12-22 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "CloudPRNT",
  "name": "CloudPRNT Print Queue",

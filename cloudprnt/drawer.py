@@ -4,6 +4,10 @@ Every opening is written down: with a cash sale (reason Sale, the sale linked), 
 till session is open, with a reason (and a note for Other). The printer's answer completes the line: Opened
 when it printed the job with the drawer pulse, Not opened when the job failed, expired, or came too late for the
 drawer. The journal is kept; the print queue behind it is not.
+
+A Star printer drives two drawers through its one socket, each on its own wire. The second is an option of the printer
+row (`second_drawer_mode`: the mode of payment whose cash it holds, such as the euros of a till that takes them); each
+drawer opened has its own line in the journal.
 """
 
 import frappe
@@ -21,14 +25,21 @@ REASONS = ("Give change", "Cash float", "Change error", "Other")
 OPENED = "Opened"
 NOT_OPENED = "Not opened"
 SENT = "Sent"
+#: The drawers of a printer, by their number: what the journal calls them (Cash Drawer Opening.drawer).
+DRAWERS = {1: "Drawer 1", 2: "Drawer 2"}
 
 
 @frappe.whitelist()
 def open_from_till(
-	pos_profile: str | None, reason: str | None, note: str | None = None, pos_opening_shift: str | None = None
+	pos_profile: str | None,
+	reason: str | None,
+	note: str | None = None,
+	pos_opening_shift: str | None = None,
+	drawer_no: int = 1,
 ):
 	"""Open the cash drawer of till `pos_profile` without a sale, for `reason` (one of REASONS; Other needs a
-	note). Any cashier whose till session on that profile is open may; the opening is journaled to them."""
+	note): the first one, or the second (`drawer_no` 2) where the till has one. Any cashier whose till session on that
+	profile is open may; the opening is journaled to them."""
 	guards.require("Sales Invoice", "create")
 	if reason not in REASONS:
 		frappe.throw(_("Choose why the drawer is opened"))
@@ -39,15 +50,23 @@ def open_from_till(
 	row = till_printer(pos_profile)
 	if not row:
 		frappe.throw(_("No CloudPRNT printer is set for this till"))
-	result = jobs.enqueue(
+	if drawer_no not in DRAWERS or (drawer_no == 2 and not row.second_drawer_mode):
+		frappe.throw(_("This till has no such cash drawer"))
+	result = order_opening(row, (drawer_no,))
+	opening = _record(pos_profile, reason, note, pos_opening_shift, row, result["job_token"], drawer_no=drawer_no)
+	return {"opening": opening, "printer": row.label}
+
+
+def order_opening(row, drawers=(1,)):
+	"""Queue the opening of `drawers` alone, nothing printed, on printer `row`."""
+	return jobs.enqueue(
 		row,
 		"",
 		open_drawer="start",
 		token=f"drawer-{frappe.generate_hash(length=12)}",
 		valid_seconds=jobs.DRAWER_VALID_SECONDS,
+		drawers=drawers,
 	)
-	opening = _record(pos_profile, reason, note, pos_opening_shift, row, result["job_token"])
-	return {"opening": opening, "printer": row.label}
 
 
 @frappe.whitelist()
@@ -81,49 +100,58 @@ def shift_summary(pos_opening_shift: str):
 	}
 
 
-def sale_opened(doc):
-	"""Whether the drawer was already opened for sale `doc`."""
-	return bool(frappe.db.exists(DOCTYPE, {"reference_doctype": doc.doctype, "reference_name": doc.name, "reason": SALE}))
-
-
-def open_for_sale(doc, row):
-	"""Open the drawer for sale `doc` on its till's printer `row`, without a receipt (the till prints none by
-	itself). A sale opens it once."""
-	if sale_opened(doc):
-		return None
-	result = jobs.enqueue(
-		row,
-		"",
-		open_drawer="start",
-		token=f"drawer-{frappe.generate_hash(length=12)}",
-		valid_seconds=jobs.DRAWER_VALID_SECONDS,
+def still_shut(doc, drawers):
+	"""Those of `drawers` that sale `doc` has not opened yet: a sale opens each drawer once."""
+	opened = frappe.get_all(
+		DOCTYPE,
+		filters={"reference_doctype": doc.doctype, "reference_name": doc.name, "reason": SALE},
+		pluck="drawer",
 	)
-	record_sale_opening(doc, row, result["job_token"])
+	return tuple(number for number in drawers if DRAWERS[number] not in opened)
+
+
+def open_for_sale(doc, row, drawers=(1,)):
+	"""Open `drawers` for sale `doc` on its till's printer `row`, without a receipt (the till prints none by
+	itself). A sale opens each once."""
+	drawers = still_shut(doc, drawers)
+	if not drawers:
+		return None
+	result = order_opening(row, drawers)
+	record_sale_opening(doc, row, result["job_token"], drawers)
 	return result
 
 
-def record_sale_opening(doc, row, job_token):
-	"""Journal the drawer opening a cash sale's receipt asks for."""
-	_record(
-		doc.get("pos_profile"),
-		SALE,
-		"",
-		doc.get("posa_pos_opening_shift") or "",
-		row,
-		job_token,
-		reference=(doc.doctype, doc.name),
-	)
+def record_sale_opening(doc, row, job_token, drawers=(1,)):
+	"""Journal the drawers a cash sale opens, a line for each."""
+	for number in drawers:
+		_record(
+			doc.get("pos_profile"),
+			SALE,
+			"",
+			doc.get("posa_pos_opening_shift") or "",
+			row,
+			job_token,
+			reference=(doc.doctype, doc.name),
+			drawer_no=number,
+		)
 
 
-def job_finished(tokens, result, detail=""):
-	"""The print queue's answer for the jobs `tokens`: their openings still waiting take `result`."""
+def job_finished(tokens, result, detail="", drawers=tuple(DRAWERS)):
+	"""The print queue's answer for the jobs `tokens`: their openings still waiting take `result`, those of `drawers`
+	(both when none are named)."""
 	tokens = [token for token in tokens or [] if token]
-	if not tokens:
+	if not tokens or not drawers:
 		return
 	frappe.db.sql(
 		f"""update `tab{DOCTYPE}` set result = %(result)s, result_detail = %(detail)s
-		where print_job in %(tokens)s and result = %(sent)s""",
-		{"result": result, "detail": (detail or "")[:140], "tokens": tuple(tokens), "sent": SENT},
+		where print_job in %(tokens)s and result = %(sent)s and drawer in %(drawers)s""",
+		{
+			"result": result,
+			"detail": (detail or "")[:140],
+			"tokens": tuple(tokens),
+			"sent": SENT,
+			"drawers": tuple(DRAWERS[number] for number in drawers),
+		},
 	)
 
 
@@ -167,7 +195,7 @@ def _open_session(pos_profile, pos_opening_shift):
 	return shift
 
 
-def _record(pos_profile, reason, note, pos_opening_shift, row, job_token, reference=(None, None)):
+def _record(pos_profile, reason, note, pos_opening_shift, row, job_token, reference=(None, None), drawer_no=1):
 	opening = frappe.get_doc(
 		{
 			"doctype": DOCTYPE,
@@ -180,6 +208,7 @@ def _record(pos_profile, reason, note, pos_opening_shift, row, job_token, refere
 			"reference_doctype": reference[0],
 			"reference_name": reference[1],
 			"printer": row.label,
+			"drawer": DRAWERS[drawer_no],
 			"print_job": job_token,
 			"result": SENT,
 		}

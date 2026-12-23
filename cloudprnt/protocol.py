@@ -145,8 +145,9 @@ def _fetch():
 	frappe.db.commit()
 	headers = {}
 	drawer = jobs.drawer_for(job)
-	if media_type in render.PRINTER_RENDERED and drawer:
-		# A printer that renders the job itself opens the drawer when the job asks it to in a header.
+	if media_type in render.PRINTER_RENDERED and drawer and 1 in jobs.drawers_of(job):
+		# A printer that renders the job itself opens the drawer when the job asks it to in a header. That header is
+		# for the first drawer: the second one is asked for in the job (render.SECOND_DRAWER_TAG).
 		headers["X-Star-CashDrawer"] = drawer
 	return Response(data, status=200, mimetype=media_type, headers=headers)
 

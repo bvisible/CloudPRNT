@@ -43,7 +43,9 @@ _FIELDS = [
 	"job_format",
 	"job_data",
 	"media_types",
+	"media_type",
 	"open_drawer",
+	"drawers",
 	"buzzer",
 	"reference_doctype",
 	"reference_name",
@@ -64,18 +66,22 @@ def enqueue(
 	token=None,
 	valid_seconds=None,
 	kitchen_rows=None,
+	drawers=(1,),
 ):
 	"""Queue `markup` (Star Document Markup) for `printer` (row, row name, label or MAC; the default printer
-	when empty). open_drawer: "start" or "end" opens the cash drawer at that end of the job. valid_seconds: the
-	job expires if no printer took it by then (None: it waits for as long as it takes). kitchen_rows: what a
-	kitchen ticket prints, {dish: quantity}, remembered so that nothing is printed twice."""
+	when empty). open_drawer: "start" or "end" opens the cash drawer at that end of the job; drawers: which ones, of
+	the two a Star printer drives. valid_seconds: the job expires if no printer took it by then (None: it waits for as
+	long as it takes). kitchen_rows: what a kitchen ticket prints, {dish: quantity}, remembered so that nothing is
+	printed twice."""
 	row = printer if isinstance(printer, dict) else find_printer(printer)
+	opens = open_drawer in ("start", "end") and bool(drawers)
 	return _insert(
 		row,
 		token=token or uuid.uuid4().hex,
 		job_format=MARKUP,
 		job_data=markup or "",
-		open_drawer=open_drawer if open_drawer in ("start", "end") else "",
+		open_drawer=open_drawer if opens else "",
+		drawers=",".join(str(number) for number in sorted(set(drawers))) if opens else "",
 		buzzer=int(buzzer or 0),
 		reference_doctype=reference_doctype,
 		reference_name=reference_name,
@@ -234,6 +240,12 @@ def drawer_for(job):
 	return job.open_drawer if age <= DRAWER_VALID_SECONDS else None
 
 
+def drawers_of(job):
+	"""The drawers job `job` opens, (1,), (2,) or both. A job queued before the second drawer existed says none: the
+	first one."""
+	return tuple(int(number) for number in (job.drawers or "1").split(","))
+
+
 def queue_position(row, token):
 	condition, values = _for_printer(row)
 	tokens = frappe.db.sql_list(
@@ -273,6 +285,7 @@ def render_job(job, media_type, row):
 		print_dots=row.print_dots,
 		drawer=drawer_for(job),
 		buzzer=job.buzzer,
+		drawers=drawers_of(job),
 	)
 
 
@@ -310,7 +323,11 @@ def mark_confirmed(job, code):
 		from cloudprnt import drawer
 
 		if printed and job.drawer_sent:
-			drawer.job_finished([job.job_token], drawer.OPENED, code)
+			drawer.job_finished([job.job_token], drawer.OPENED, code, render.drawers_ordered(drawers_of(job), job.media_type))
+			# What is left waiting is a drawer the job could not name in the format the printer took it in.
+			drawer.job_finished(
+				[job.job_token], drawer.NOT_OPENED, _("This printer takes plain text only: it cannot open a second drawer")
+			)
 		elif printed:
 			drawer.job_finished([job.job_token], drawer.NOT_OPENED, _("Printed too late: the drawer stayed shut"))
 		else:

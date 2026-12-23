@@ -54,11 +54,15 @@ Security reports: see `SECURITY.md`.
   sale of that till when it is submitted (Sales Invoice with `is_pos`, or POS Invoice).
 - *Open the Cash Drawer*: with the receipt of cash sales (default), always, or never. The drawer is the one
   wired to the printer's drawer port.
+- **A second drawer on the same printer**: a Star printer drives two drawers through its one socket, each on its own
+  wire (order 1 `BEL`, order 2 `SUB`), with a cable for two drawers. *Mode of Payment of the Second Drawer* names the
+  mode of payment whose cash is in it (the euros of a till that takes them): a sale then opens the drawers whose money
+  moved, each once, and the journal (Cash Drawer Opening) has a line for each. Left empty, there is one drawer.
 - From the desk: the **Thermal receipt** button of a submitted POS sale, and **Open the cash drawer** in the
   settings, which opens it without printing.
 - From code: `cloudprnt.api.print_receipt(doctype, name, printer=None)`,
-  `cloudprnt.api.open_cash_drawer(printer=None)`, and `cloudprnt.print_queue_manager.enqueue(printer, markup,
-  open_drawer="start"|"end")` for any Star Document Markup.
+  `cloudprnt.api.open_cash_drawer(printer=None, drawer_no=1)`, and `cloudprnt.print_queue_manager.enqueue(printer,
+  markup, open_drawer="start"|"end", drawers=(1,))` for any Star Document Markup.
 - A printer named in a call from the desk or the POS must be one the caller may use: for a receipt, the printer set
   for the till the sale was made at; for the drawer, the printer of a till where the caller has an open session (a
   System Manager may open any); for a kitchen ticket, the printer set for the station or for the till of the order.

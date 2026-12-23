@@ -162,10 +162,35 @@ def is_cash_sale(doc):
 	change given."""
 	if flt(doc.get("change_amount")):
 		return True
-	modes = {payment.mode_of_payment for payment in doc.get("payments") or [] if flt(payment.amount)}
-	if not modes:
-		return False
-	return bool(frappe.get_all("Mode of Payment", filters={"name": ("in", list(modes)), "type": "Cash"}, limit=1))
+	return _some_are_cash(_modes_that_moved(doc))
+
+
+def drawers_of_the_cash(doc, second_mode):
+	"""The drawers the cash of sale `doc` went in or came out of, a set of 1 and 2, on a till whose second drawer holds
+	the money of mode of payment `second_mode` (the euros, say) and the first one the rest. The change comes out of the
+	drawer whose account it is booked on: of the second one only when that is the account of `second_mode`."""
+	modes = _modes_that_moved(doc)
+	drawers = {2} if second_mode in modes else set()
+	if _some_are_cash(modes - {second_mode}):
+		drawers.add(1)
+	if flt(doc.get("change_amount")):
+		account = doc.get("account_for_change_amount")
+		of_second = account and account == frappe.db.get_value(
+			"Mode of Payment Account", {"parent": second_mode, "company": doc.get("company")}, "default_account"
+		)
+		drawers.add(2 if of_second else 1)
+	return drawers
+
+
+def _modes_that_moved(doc):
+	"""The modes of payment that paid (or refunded) something on sale `doc`."""
+	return {payment.mode_of_payment for payment in doc.get("payments") or [] if flt(payment.amount)}
+
+
+def _some_are_cash(modes):
+	return bool(
+		modes and frappe.get_all("Mode of Payment", filters={"name": ("in", list(modes)), "type": "Cash"}, limit=1)
+	)
 
 
 def _width(paper_width):

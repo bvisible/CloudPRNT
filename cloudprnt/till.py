@@ -80,6 +80,8 @@ def get_till_printing(pos_profile):
 		"receipt_printer": receipt.name if receipt else None,
 		"auto_print": cint(receipt.auto_print) if receipt else 0,
 		"open_drawer": (receipt.open_drawer or DRAWER_RULES[0]) if receipt else DRAWER_RULES[0],
+		# The mode of payment whose cash goes in the second drawer wired to the printer; None: there is one drawer
+		"second_drawer_mode": (receipt.second_drawer_mode or None) if receipt else None,
 		"stations": stations,
 		"can_configure": bool(frappe.has_permission("CloudPRNT Settings", "write")),
 	}
@@ -106,9 +108,11 @@ def set_till_printing(
 	text_size=None,
 	ticket_per_family=None,
 	print_at_send=None,
+	second_drawer_mode=None,
 ):
 	"""Set how till `pos_profile` prints: its receipt printer (None: none), whether receipts print by themselves
-	when a sale is validated, when the drawer opens with a receipt, the printer of each preparation station
+	when a sale is validated, when the drawer opens with a receipt, the mode of payment whose cash goes in a second
+	drawer wired to the printer ("": there is none; None: left as it is), the printer of each preparation station
 	({station: printer row or None}), which stations work on paper alone ({station: 0 or 1}: no screen, the
 	ticket is all the kitchen reads; a station with no printer cannot be), and the size of the writing of each
 	station's kitchen tickets ({station: Large, Medium or Small}), and which stations print a ticket for each
@@ -133,12 +137,15 @@ def set_till_printing(
 		if row.pos_profile == pos_profile and row.name != receipt_printer:
 			row.pos_profile = None
 			row.auto_print = 0
+			row.second_drawer_mode = None
 		if receipt_printer and row.name == receipt_printer:
 			row.pos_profile = pos_profile
 			if auto_print is not None:
 				row.auto_print = cint(auto_print)
 			if open_drawer in DRAWER_RULES:
 				row.open_drawer = open_drawer
+			if second_drawer_mode is not None:
+				row.second_drawer_mode = second_drawer_mode or None
 	if stations is not None:
 		for row in settings.printers:
 			kept = [station for station in stations_of(row) if station not in stations]

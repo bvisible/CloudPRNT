@@ -6,7 +6,7 @@ from frappe import _
 from cloudprnt import drawer, guards
 from cloudprnt import print_queue_manager as jobs
 from cloudprnt.printers import all_printers, find_printer
-from cloudprnt.receipt_markup import get_receipt_markup, is_cash_sale
+from cloudprnt.receipt_markup import drawers_of_the_cash, get_receipt_markup, is_cash_sale
 
 RECEIPT_DOCTYPES = ("Sales Invoice", "POS Invoice")
 
@@ -42,23 +42,29 @@ def print_pos_invoice(invoice_name: str, printer: str | None = None, use_mqtt=Fa
 
 
 @frappe.whitelist()
-def open_cash_drawer(printer: str | None = None):
-	"""Open the cash drawer wired to `printer` (the default printer when none), without printing. The printer must
-	be one the caller may open the drawer of (see `drawer.may_open`)."""
+def open_cash_drawer(printer: str | None = None, drawer_no: int = 1):
+	"""Open the cash drawer wired to `printer` (the default printer when none), without printing: the first one, or the
+	second (`drawer_no` 2). The printer must be one the caller may open the drawer of (see `drawer.may_open`). Whoever
+	sets the printers may try the second drawer before the printer row names what it holds."""
 	guards.require("Sales Invoice", "create")
 	row = find_printer(printer)
 	if not drawer.may_open(row):
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
-	result = jobs.enqueue(
-		row,
-		"",
-		open_drawer="start",
-		token=f"drawer-{frappe.generate_hash(length=12)}",
-		valid_seconds=jobs.DRAWER_VALID_SECONDS,
-	)
+		# The settings of the till offer this button too: at a till, what is missing is the session.
+		message = _("Open a till session first") if row.pos_profile else _("Not permitted")
+		frappe.throw(message, frappe.PermissionError)
+	sets_printers = frappe.has_permission("CloudPRNT Settings", "write")
+	if drawer_no not in drawer.DRAWERS or (drawer_no == 2 and not row.second_drawer_mode and not sets_printers):
+		frappe.throw(_("This till has no such cash drawer"))
+	result = drawer.order_opening(row, (drawer_no,))
 	# Every opening is journaled, this one from the desk too.
 	drawer._record(
-		row.pos_profile, "Other", _("Opened from the CloudPRNT settings"), "", row, result["job_token"]
+		row.pos_profile,
+		"Other",
+		_("Opened from the CloudPRNT settings"),
+		"",
+		row,
+		result["job_token"],
+		drawer_no=drawer_no,
 	)
 	return {"success": True, "message": _("Cash drawer opening sent to {0}").format(row.label), **result}
 
@@ -79,32 +85,41 @@ def print_on_submit(doc, method=None):
 				continue
 			if row.auto_print:
 				_queue_receipt(doc, row)
-			elif _drawer_opens(doc, row):
-				drawer.open_for_sale(doc, row)
+			else:
+				drawer.open_for_sale(doc, row, _drawers_of(doc, row))
 	except Exception:
 		frappe.log_error(f"CloudPRNT: the receipt of {doc.name} was not queued", frappe.get_traceback())
 
 
-def _drawer_opens(doc, row):
-	"""Whether sale `doc` opens the drawer of printer `row` (CloudPRNT Printers.open_drawer)."""
+def _drawers_of(doc, row):
+	"""The drawers of printer `row` that sale `doc` opens, (), (1,), (2,) or (1, 2): when, by CloudPRNT
+	Printers.open_drawer; which, by the money that moved where the printer has a second drawer
+	(CloudPRNT Printers.second_drawer_mode)."""
 	rule = row.open_drawer or DRAWER_FOR_CASH
-	return rule == DRAWER_ALWAYS or (rule == DRAWER_FOR_CASH and is_cash_sale(doc))
+	if rule not in (DRAWER_ALWAYS, DRAWER_FOR_CASH):
+		return ()
+	if not row.get("second_drawer_mode"):
+		return (1,) if rule == DRAWER_ALWAYS or is_cash_sale(doc) else ()
+	drawers = drawers_of_the_cash(doc, row.second_drawer_mode)
+	if rule == DRAWER_ALWAYS:
+		drawers.add(1)
+	return tuple(sorted(drawers))
 
 
 def _queue_receipt(doc, row):
-	# A sale opens the drawer once: its receipt printed again later leaves the drawer shut.
-	open_drawer = "end" if _drawer_opens(doc, row) and not drawer.sale_opened(doc) else None
+	# A sale opens each drawer once: its receipt printed again later leaves them shut.
+	drawers = drawer.still_shut(doc, _drawers_of(doc, row))
 	paper = row.paper_width or frappe.db.get_single_value("CloudPRNT Settings", "default_paper_width")
 	result = jobs.enqueue(
 		row,
 		get_receipt_markup(doc, paper_width=paper),
 		reference_doctype=doc.doctype,
 		reference_name=doc.name,
-		open_drawer=open_drawer,
+		open_drawer="end" if drawers else None,
 		valid_seconds=jobs.RECEIPT_VALID_MINUTES * 60,
+		drawers=drawers,
 	)
-	if open_drawer:
-		drawer.record_sale_opening(doc, row, result["job_token"])
+	drawer.record_sale_opening(doc, row, result["job_token"], drawers)
 	return {
 		"success": True,
 		"message": _("Receipt {0} sent to {1}").format(doc.name, row.label),

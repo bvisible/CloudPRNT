@@ -223,10 +223,14 @@ function test_print(frm) {
 }
 
 function open_drawer(frm) {
-	pick_printer(frm, __("Open the cash drawer"), __("Open"), [], (values) => {
+	// A Star printer drives two drawers through its one socket: the second can be tried before a mode of payment is set.
+	const drawers = [{ label: __("Drawer 1"), value: "1" }, { label: __("Drawer 2"), value: "2" }];
+	pick_printer(frm, __("Open the cash drawer"), __("Open"), [
+		{ fieldname: "drawer_no", fieldtype: "Select", label: __("Drawer"), options: drawers, reqd: 1, default: "1" },
+	], (values) => {
 		frappe.call({
 			method: "cloudprnt.api.open_cash_drawer",
-			args: { printer: values.printer },
+			args: { printer: values.printer, drawer_no: values.drawer_no },
 			callback(r) {
 				if (r.message) show_message(r.message.message, "green");
 			},

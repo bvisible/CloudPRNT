@@ -1331,3 +1331,35 @@ msgstr "Utiliser MQTT"
 #: cloudprnt/pos_invoice_markup.py:225
 msgid "on"
 msgstr "sur"
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer"
+msgstr "Tiroir"
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer 1"
+msgstr "Tiroir 1"
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer 2"
+msgstr "Tiroir 2"
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:1
+msgid "Drawers"
+msgstr "Tiroirs"
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Mode of Payment of the Second Drawer"
+msgstr "Mode de paiement du deuxième tiroir"
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Only when a second cash drawer is wired to this printer: the cash of this mode of payment goes in it"
+msgstr "Seulement si un deuxième tiroir-caisse est branché sur cette imprimante : l'argent de ce mode de paiement y est rangé"
+
+#: cloudprnt/print_queue_manager.py:1
+msgid "This printer takes plain text only: it cannot open a second drawer"
+msgstr "Cette imprimante n'imprime que du texte brut : elle ne peut pas ouvrir un deuxième tiroir"
+
+#: cloudprnt/api.py:1
+msgid "This till has no such cash drawer"
+msgstr "Cette caisse n'a pas ce tiroir-caisse"

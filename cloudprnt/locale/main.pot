@@ -1264,3 +1264,35 @@ msgstr ""
 #: cloudprnt/kitchen_ticket.py:386
 msgid "Addition"
 msgstr ""
+
+#: cloudprnt/api.py:1
+msgid "This till has no such cash drawer"
+msgstr ""
+
+#: cloudprnt/print_queue_manager.py:1
+msgid "This printer takes plain text only: it cannot open a second drawer"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer 1"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:1
+msgid "Drawer 2"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:1
+msgid "Drawers"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Mode of Payment of the Second Drawer"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Only when a second cash drawer is wired to this printer: the cash of this mode of payment goes in it"
+msgstr ""

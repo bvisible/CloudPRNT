@@ -38,6 +38,9 @@ PRINTER_RENDERED = ("text/vnd.star.markup", "text/plain")
 PAPER_PRESETS = {58: "thermal58", 80: "thermal80", 82: "thermal82", 83: "thermal83", 112: "thermal112"}
 
 DRAWER_OPTIONS = {"start": "drawer-start", "end": "drawer-end"}
+#: The second drawer of a printer (its own order, SUB, on its own wire of the same socket): cputil's options and the
+#: CloudPRNT header X-Star-CashDrawer know the first one only, the markup names the second.
+SECOND_DRAWER_TAG = "[drawer: id 2]"
 
 TIMEOUT = 30
 
@@ -79,14 +82,23 @@ def paper_option(paper_width=None, print_dots=None):
 	return [PAPER_PRESETS[min(PAPER_PRESETS, key=lambda preset: abs(preset - width))]]
 
 
-def render(markup, media_type, paper_width=None, print_dots=None, drawer=None, buzzer=0):
+def drawers_ordered(drawers, media_type):
+	"""Those of `drawers` (1, 2) that a job sent as `media_type` can open: plain text has no tag for the second."""
+	return tuple(number for number in drawers if number == 1 or media_type != "text/plain")
+
+
+def render(markup, media_type, paper_width=None, print_dots=None, drawer=None, buzzer=0, drawers=(1,)):
 	"""The bytes of a markup job in `media_type`.
 
 	drawer: "start" or "end" opens the cash drawer wired to the printer at that end of the job; a job whose
 	markup is empty and that opens the drawer feeds no paper.
+	drawers: which of the two drawers a Star printer drives that opens, (1,), (2,) or both.
 	buzzer: number of rings at the end of the job, when a buzzer is wired.
 	"""
 	markup = markup or ""
+	if 2 in drawers and drawer in DRAWER_OPTIONS:
+		# On a line of its own the tag would feed one: it goes against the text.
+		markup = SECOND_DRAWER_TAG + markup if drawer == "start" else markup + SECOND_DRAWER_TAG
 	if media_type == "text/vnd.star.markup":
 		return markup.encode("utf-8")
 	if media_type == "text/plain":
@@ -97,7 +109,7 @@ def render(markup, media_type, paper_width=None, print_dots=None, drawer=None, b
 		raise RenderError(f"cputil is missing or not executable: {CPUTIL}")
 
 	args = [CPUTIL, *paper_option(paper_width, print_dots), "scale-to-fit", "dither"]
-	args.append(DRAWER_OPTIONS.get(drawer or "", "drawer-none"))
+	args.append(DRAWER_OPTIONS.get(drawer or "", "drawer-none") if 1 in drawers else "drawer-none")
 	rings = _int(buzzer)
 	if rings > 0:
 		args += ["buzzer-end", str(min(rings, 9))]
