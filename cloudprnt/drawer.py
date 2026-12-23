@@ -101,18 +101,17 @@ def shift_summary(pos_opening_shift: str):
 
 
 def still_shut(doc, drawers):
-	"""Those of `drawers` that sale `doc` has not opened yet: a sale opens each drawer once."""
-	opened = frappe.get_all(
-		DOCTYPE,
-		filters={"reference_doctype": doc.doctype, "reference_name": doc.name, "reason": SALE},
-		pluck="drawer",
+	"""`drawers`, or none once sale `doc` opened any: a sale opens its drawers once, all together. One it did not open then
+	(the second drawer was not set yet) is not opened by a receipt printed days later."""
+	opened = frappe.db.exists(
+		DOCTYPE, {"reference_doctype": doc.doctype, "reference_name": doc.name, "reason": SALE}
 	)
-	return tuple(number for number in drawers if DRAWERS[number] not in opened)
+	return () if opened else tuple(drawers)
 
 
 def open_for_sale(doc, row, drawers=(1,)):
 	"""Open `drawers` for sale `doc` on its till's printer `row`, without a receipt (the till prints none by
-	itself). A sale opens each once."""
+	itself). A sale opens them once."""
 	drawers = still_shut(doc, drawers)
 	if not drawers:
 		return None

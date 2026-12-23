@@ -113,7 +113,7 @@ class TestCashDrawer(FrappeTestCase):
 			opening = frappe.get_all(drawer.DOCTYPE, filters={"reference_name": sale.name}, fields=["reason", "print_job"])
 			self.assertEqual([row.reason for row in opening], ["Sale"], "no receipt by itself: the drawer still opens")
 			self.assertEqual(frappe.db.get_value(jobs.DOCTYPE, {"job_token": opening[0].print_job}, "open_drawer"), "start")
-			api._queue_receipt(sale, get_printer(self.printer["printer"]))
+			print_later(sale)
 		receipt = frappe.db.get_value(jobs.DOCTYPE, {"reference_name": sale.name}, "open_drawer")
 		self.assertFalse(receipt, "a receipt printed after the sale leaves the drawer shut")
 		self.assertEqual(frappe.db.count(drawer.DOCTYPE, {"reference_name": sale.name}), 1)
@@ -128,6 +128,20 @@ class TestCashDrawer(FrappeTestCase):
 			update_printer(self.printer["printer"], {"auto_print": 0, "open_drawer": "Cash payments"})
 		self.assertFalse(frappe.db.exists(jobs.DOCTYPE, {"printer": self.printer["printer"]}))
 		self.assertFalse(frappe.db.exists(drawer.DOCTYPE, {"reference_name": sale.name}))
+
+
+def print_later(sale):
+	"""The receipt of `sale` asked again, by the call the history of the till and the form of the invoice make. The sale is not
+	in the database: what reads it there is told of it, and the right to print it has its own tests (test_guards)."""
+	exists, get_doc = frappe.db.exists, frappe.get_doc
+	named = (sale.doctype, sale.name)
+	with (
+		patch.object(api.guards, "require"),
+		patch.object(frappe.db, "exists", side_effect=lambda *args, **kw: args[:2] == named or exists(*args, **kw)),
+		patch.object(frappe, "get_doc", side_effect=lambda *args, **kw: sale if args[:2] == named else get_doc(*args, **kw)),
+		patch.object(api, "get_receipt_markup", return_value="Receipt"),
+	):
+		return api.print_receipt(*named)
 
 
 def _cash_sale(name):

@@ -18,8 +18,9 @@ DRAWER_ALWAYS = "Always"
 @frappe.whitelist()
 def print_receipt(doctype: str, name: str, printer: str | None = None):
 	"""Print the till receipt of `doctype` `name` on `printer`, else on the printer of its till (POS Profile),
-	else on the default printer. The cash drawer opens as that printer is set to. A `printer` the caller names
-	must be the one set for the till the sale was made at (see `_may_print_on`)."""
+	else on the default printer. A receipt printed after its sale leaves the drawers of the till shut (see
+	`_queue_receipt`). A `printer` the caller names must be the one set for the till the sale was made at (see
+	`_may_print_on`)."""
 	if doctype not in RECEIPT_DOCTYPES:
 		frappe.throw(_("Receipts are printed for {0} only").format(", ".join(_(d) for d in RECEIPT_DOCTYPES)))
 	# A receipt prints at the till: whoever makes sales there (a customer reading their own invoice does not).
@@ -84,7 +85,7 @@ def print_on_submit(doc, method=None):
 			if row.pos_profile != profile:
 				continue
 			if row.auto_print:
-				_queue_receipt(doc, row)
+				_queue_receipt(doc, row, at_the_sale=True)
 			else:
 				drawer.open_for_sale(doc, row, _drawers_of(doc, row))
 	except Exception:
@@ -106,9 +107,13 @@ def _drawers_of(doc, row):
 	return tuple(sorted(drawers))
 
 
-def _queue_receipt(doc, row):
-	# A sale opens each drawer once: its receipt printed again later leaves them shut.
-	drawers = drawer.still_shut(doc, _drawers_of(doc, row))
+def _queue_receipt(doc, row, at_the_sale=False):
+	"""Print the receipt of `doc` on `row`, with the drawers it opens. `at_the_sale`: the sale is being made, and opens
+	its own. Later, the printer of its till opens none: it had its say at the sale, and opened them or left them shut (a
+	sale made offline, whose customer had left; a second drawer that was not set yet). A printer that serves no till
+	learns of a sale by its receipt alone (the desk's own point of sale): the first one opens them."""
+	had_its_say = not at_the_sale and row.pos_profile and row.pos_profile == doc.get("pos_profile")
+	drawers = () if had_its_say else drawer.still_shut(doc, _drawers_of(doc, row))
 	paper = row.paper_width or frappe.db.get_single_value("CloudPRNT Settings", "default_paper_width")
 	result = jobs.enqueue(
 		row,

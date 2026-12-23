@@ -17,7 +17,7 @@ from cloudprnt import api, drawer, render, till
 from cloudprnt import print_queue_manager as jobs
 from cloudprnt.cloudprnt.doctype.cloudprnt_settings.cloudprnt_settings import pair_printer
 from cloudprnt.printers import get_printer, update_printer
-from cloudprnt.tests.test_drawer import _remove_rows
+from cloudprnt.tests.test_drawer import _remove_rows, print_later
 from cloudprnt.tests.test_protocol import MAC, printer_request
 
 PROFILE = "_Test CloudPRNT Two Drawers"
@@ -102,6 +102,11 @@ class SecondDrawerCase(FrappeTestCase):
 		"""The drawers sale `name` opened, by the journal."""
 		return sorted(frappe.get_all(drawer.DOCTYPE, filters={"reference_name": name}, pluck="drawer"))
 
+	def drawers_opened_by_the_receipt_of(self, paid):
+		"""What the job of its receipt, printed later, asks the printer to open: "" for none."""
+		token = print_later(paid)["job_token"]
+		return frappe.db.get_value(jobs.DOCTYPE, {"job_token": token}, "drawers") or ""
+
 	def fetch(self, token, media_type=STARPRNT):
 		return printer_request("GET", self.user, query={"mac": MAC, "type": media_type, "token": token})
 
@@ -151,9 +156,7 @@ class TestSecondDrawer(SecondDrawerCase):
 		api.print_on_submit(paid)
 		self.assertEqual(self.lines(paid.name), ["Drawer 1", "Drawer 2"])
 		self.assertEqual(frappe.db.count(jobs.DOCTYPE, {"printer": self.printer}), 1, "one job asks for both")
-		with patch.object(api, "get_receipt_markup", return_value="Receipt"):
-			api._queue_receipt(paid, get_printer(self.printer))
-		self.assertFalse(frappe.db.get_value(jobs.DOCTYPE, {"reference_name": paid.name}, "open_drawer"))
+		self.assertEqual(self.drawers_opened_by_the_receipt_of(paid), "")
 		self.assertEqual(self.lines(paid.name), ["Drawer 1", "Drawer 2"], "the receipt printed later opens neither again")
 
 	def test_the_receipt_of_a_sale_in_euros_opens_the_second_drawer(self):
@@ -226,6 +229,42 @@ class TestSecondDrawer(SecondDrawerCase):
 		jobs.enqueue(get_printer(self.printer), "Receipt", open_drawer="end", drawers=(2,), token="two-drawers-late")
 		frappe.db.set_value(jobs.DOCTYPE, {"job_token": "two-drawers-late"}, "creation", add_to_date(now_datetime(), minutes=-2))
 		self.assertNotIn(b"\x1a", self.fetch("two-drawers-late").get_data())
+
+
+class TestAReceiptPrintedLater(SecondDrawerCase):
+	"""The printer of a till has its say when the sale is made. Its receipt printed later, from the history of the till or from
+	the invoice, opens nothing: the customer has left (the screen test of 2026-12-23 saw both of the first two open a drawer)."""
+
+	def test_a_sale_made_before_the_second_drawer_was_set_opens_none(self):
+		update_printer(self.printer, {"second_drawer_mode": None})
+		paid = sale("ACC-SINV-TEST-0205", (EUROS, 20))
+		api.print_on_submit(paid)
+		self.assertEqual(self.lines(paid.name), ["Drawer 1"])
+		update_printer(self.printer, {"second_drawer_mode": EUROS})
+		self.assertEqual(self.drawers_opened_by_the_receipt_of(paid), "")
+		self.assertEqual(self.lines(paid.name), ["Drawer 1"])
+
+	def test_a_sale_made_offline_opens_none(self):
+		paid = sale("ACC-SINV-TEST-0206", (EUROS, 46.5), change=6.5)
+		paid.flags.pos_next_offline_sync = True
+		api.print_on_submit(paid)
+		self.assertEqual(self.drawers_opened_by_the_receipt_of(paid), "")
+		self.assertEqual(self.lines(paid.name), [])
+
+	def test_a_printer_that_serves_no_till_opens_with_the_first_receipt_only(self):
+		"""The desk's own point of sale: its printer is not told of the sale, the receipt is all it gets."""
+		update_printer(self.printer, {"pos_profile": None, "second_drawer_mode": None})
+		self.addCleanup(update_printer, self.printer, {"pos_profile": PROFILE})
+		settings = frappe.db.get_single_value("CloudPRNT Settings", "default_printer")
+		frappe.db.set_single_value("CloudPRNT Settings", "default_printer", self.printer)
+		self.addCleanup(frappe.db.set_single_value, "CloudPRNT Settings", "default_printer", settings)
+		paid = sale("ACC-SINV-TEST-0207", (EUROS, 20))
+		api.print_on_submit(paid)
+		self.assertEqual(self.lines(paid.name), [])
+		self.assertEqual(self.drawers_opened_by_the_receipt_of(paid), "1")
+		update_printer(self.printer, {"second_drawer_mode": EUROS})
+		self.assertEqual(self.drawers_opened_by_the_receipt_of(paid), "", "it opened a drawer already")
+		self.assertEqual(self.lines(paid.name), ["Drawer 1"])
 
 
 class TestOpeningWithoutASale(SecondDrawerCase):
