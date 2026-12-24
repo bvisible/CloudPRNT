@@ -3,6 +3,7 @@
 import os
 import tempfile
 from types import SimpleNamespace
+from unittest.mock import patch  # //// Neoffice — for the sale paid in another currency
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -124,6 +125,51 @@ class TestReceiptMarkup(FrappeTestCase):
 		self.assertIn("-" * 32 + "\n", get_receipt_markup(sale(), paper_width="58mm"))
 		self.assertNotIn("-" * 33, get_receipt_markup(sale(), paper_width="58mm"))
 		self.assertIn("-" * 48, get_receipt_markup(sale(), paper_width=80))
+
+
+# //// Neoffice — added tests: a sale paid in another currency (asked on 2026-12-24)
+class TestASalePaidInAnotherCurrency(FrappeTestCase):
+	"""The receipt of a sale paid in euros (asked on 2026-12-24): it read « Cash in euros: 12.50 » for a note of 20 EUR and 6.55 EUR given back.
+	The lines come from POS Next (pos_next.currency_payments.on_the_ticket), whose own tests say what they hold."""
+
+	LINES = (
+		frappe._dict(label="That is in euros", value="13.45 EUR"),
+		frappe._dict(label="Cash in euros", value="20.00 EUR"),
+		frappe._dict(label="Change given back", value="6.55 EUR"),
+	)
+
+	def receipt(self, rows, payments, **overrides):
+		said = frappe._dict(rows=rows, change="6.10 CHF", rates=["1 EUR = 0.93 CHF"])
+		with patch("cloudprnt.receipt_markup._paid_in_another_currency", return_value=said):
+			return get_receipt_markup(sale(payments=payments, **overrides)).split("\n")
+
+	def test_its_lines_take_the_place_of_the_amount_in_francs(self):
+		card = frappe._dict(mode_of_payment="Card", amount=7.5)
+		lines = self.receipt([None, self.LINES], [card, frappe._dict(mode_of_payment="Cash in euros", amount=12.5)])
+		start = lines.index(f"[column: left Card:; right {chf(7.5)}]")
+		self.assertEqual(
+			lines[start + 1 : start + 5],
+			[
+				"[column: left That is in euros:; right 13.45 EUR]",
+				"[column: left Cash in euros:; right 20.00 EUR]",
+				"[column: left Change given back:; right 6.55 EUR]",
+				"1 EUR = 0.93 CHF",
+			],
+		)
+		self.assertNotIn(f"[column: left Cash in euros:; right {chf(12.5)}]", lines)
+
+	def test_the_change_given_in_francs_says_its_currency(self):
+		lines = self.receipt(
+			[self.LINES[1:2]], [frappe._dict(mode_of_payment="Cash in euros", amount=18.6)], change_amount=6.1
+		)
+		start = lines.index(f"[column: left {frappe._('Change Amount')}:; right 6.10 CHF]")
+		self.assertEqual(lines[start + 1], "1 EUR = 0.93 CHF")
+
+	def test_without_pos_next_the_receipt_is_as_it_was(self):
+		with patch.dict("sys.modules", {"pos_next.currency_payments": None}):
+			markup = get_receipt_markup(sale(change_amount=5))
+		self.assertIn(f"[column: left Cash:; right {chf(20)}]", markup)
+		self.assertIn(f"[column: left {frappe._('Change Amount')}:; right {chf(5)}]", markup)
 
 
 class TestWhatNeverReachesThePrinter(FrappeTestCase):

@@ -88,15 +88,26 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		lines.append(_column(f"{_('Rounded Total')}:", money(doc.rounded_total)))
 
 	gift_card_codes = [row.get("code") for row in doc.get("payment_gift_card") or [] if row.get("code")]
-	for payment in doc.get("payments") or []:
+	# //// Neoffice — a sale paid in another currency says the notes, the change and the rate, in POS Next's words (asked on 2026-12-24)
+	abroad = _paid_in_another_currency(doc)
+	for position, payment in enumerate(doc.get("payments") or []):
 		if not flt(payment.amount):
+			continue
+		# //// Neoffice — its own lines in place of « Cash in euros: 12.50 »
+		if abroad and abroad.rows[position]:
+			lines += [_column(f"{line.label}:", line.value) for line in abroad.rows[position]]
 			continue
 		label = payment.mode_of_payment
 		if gift_card_codes and _is_gift_card_mode(label):
 			label = f"{label} {_('N°')}: {', '.join(gift_card_codes)}"
 		lines.append(_column(f"{label}:", money(payment.amount)))
 	if flt(doc.get("change_amount")):
-		lines.append(_column(f"{_('Change Amount')}:", money(doc.change_amount)))
+		# //// Neoffice — « 6.10 CHF » beside notes in euros
+		given = abroad.change if abroad else money(doc.change_amount)
+		lines.append(_column(f"{_('Change Amount')}:", given))
+	# //// Neoffice — « 1 EUR = 0.93 CHF »
+	if abroad:
+		lines += [_text(rate) for rate in abroad.rates]
 
 	lines += ["", "[feed: length 3mm]", f"{_('Total product')}: {_qty(doc.total_qty)}"]
 	if taxes:
@@ -119,6 +130,18 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		"[cut: feed; partial]",
 	]
 	return "\n".join(lines)
+
+
+# //// Neoffice — added function (no upstream equivalent)
+def _paid_in_another_currency(doc):
+	"""What the receipt says of a sale paid in another currency than the till's (asked on 2026-12-24): the notes, the change given in that
+	currency, the rate. POS Next holds the one rule every ticket of the sale reads; None for a sale paid in the till's own money, or without
+	POS Next."""
+	try:
+		from pos_next.currency_payments import on_the_ticket
+	except ImportError:
+		return None
+	return on_the_ticket(doc)
 
 
 def get_pos_invoice_markup(invoice_name):
