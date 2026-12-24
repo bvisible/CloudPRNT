@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  CloudPRNT\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 09:26+0000\n"
+"POT-Creation-Date: 2026-12-24 09:42+0000\n"
 "PO-Revision-Date: 2024-12-20 12:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -157,7 +157,7 @@ msgstr "Tiroir-caisse ouvert"
 msgid "Cash Drawer Opening"
 msgstr "Ouverture du tiroir-caisse"
 
-#: cloudprnt/api.py:69
+#: cloudprnt/api.py:70
 #, python-brace-format
 msgid "Cash drawer opening sent to {0}"
 msgstr "Ouverture du tiroir-caisse envoyée à {0}"
@@ -177,7 +177,8 @@ msgstr "Paiements en espèces"
 msgid "Cashier"
 msgstr "Caissier"
 
-#: cloudprnt/receipt_markup.py:99
+#: cloudprnt/receipt_markup.py:107 cloudprnt/tests/test_receipt_markup.py:165
+#: cloudprnt/tests/test_receipt_markup.py:172
 msgid "Change Amount"
 msgstr "Monnaie rendue"
 
@@ -256,7 +257,7 @@ msgstr ""
 msgid "Currency"
 msgstr "Devise"
 
-#: cloudprnt/receipt_markup.py:48 cloudprnt/tests/test_receipt_markup.py:166
+#: cloudprnt/receipt_markup.py:48 cloudprnt/tests/test_receipt_markup.py:212
 msgid "Customer"
 msgstr "Client"
 
@@ -557,7 +558,7 @@ msgstr "Erreur mécanique"
 msgid "Media Types"
 msgstr "Types de support"
 
-#: cloudprnt/receipt_markup.py:290
+#: cloudprnt/receipt_markup.py:313
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:80
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:87
 msgid "Menu"
@@ -577,8 +578,8 @@ msgstr ""
 #: cloudprnt/tests/test_provisional_ticket.py:199
 #: cloudprnt/tests/test_provisional_ticket.py:266
 #: cloudprnt/tests/test_provisional_ticket.py:671
-#: cloudprnt/tests/test_receipt_markup.py:95
-#: cloudprnt/tests/test_receipt_markup.py:121
+#: cloudprnt/tests/test_receipt_markup.py:96
+#: cloudprnt/tests/test_receipt_markup.py:122
 msgid "Net Total"
 msgstr "Total net"
 
@@ -627,7 +628,7 @@ msgstr ""
 msgid "Not opened"
 msgstr "Non ouvert"
 
-#: cloudprnt/api.py:33 cloudprnt/api.py:53 cloudprnt/guards.py:15
+#: cloudprnt/api.py:34 cloudprnt/api.py:54 cloudprnt/guards.py:15
 #: cloudprnt/guards.py:25 cloudprnt/kitchen_ticket.py:96
 #: cloudprnt/provisional_ticket.py:365
 msgid "Not permitted"
@@ -652,7 +653,7 @@ msgstr "Remarque"
 msgid "Nothing to send to the kitchen for this order"
 msgstr "Rien à envoyer en cuisine pour cette commande"
 
-#: cloudprnt/receipt_markup.py:96
+#: cloudprnt/receipt_markup.py:102
 msgid "N°"
 msgstr "N°"
 
@@ -687,7 +688,7 @@ msgstr "Seulement si un deuxième tiroir-caisse est branché sur cette imprimant
 msgid "Open"
 msgstr ""
 
-#: cloudprnt/api.py:53 cloudprnt/drawer.py:194
+#: cloudprnt/api.py:54 cloudprnt/drawer.py:193
 msgid "Open a till session first"
 msgstr "Ouvrez d'abord une session de caisse"
 
@@ -713,7 +714,7 @@ msgstr ""
 msgid "Opened At"
 msgstr "Ouvert à"
 
-#: cloudprnt/api.py:63
+#: cloudprnt/api.py:64
 msgid "Opened from the CloudPRNT settings"
 msgstr "Ouvert depuis les réglages CloudPRNT"
 
@@ -941,12 +942,12 @@ msgstr ""
 msgid "Receipt Logos"
 msgstr "Logos des tickets"
 
-#: cloudprnt/api.py:125
+#: cloudprnt/api.py:130
 #, python-brace-format
 msgid "Receipt {0} sent to {1}"
 msgstr "Ticket {0} envoyé à {1}"
 
-#: cloudprnt/api.py:24
+#: cloudprnt/api.py:25
 #, python-brace-format
 msgid "Receipts are printed for {0} only"
 msgstr "Les tickets ne sont imprimés que pour {0}"
@@ -1210,7 +1211,7 @@ msgstr "Cette imprimante n'imprime que du texte brut : elle ne peut pas ouvrir 
 msgid "This till does not serve this table"
 msgstr "Cette caisse ne dessert pas cette table"
 
-#: cloudprnt/api.py:57 cloudprnt/drawer.py:54
+#: cloudprnt/api.py:58 cloudprnt/drawer.py:54
 msgid "This till has no such cash drawer"
 msgstr "Cette caisse n'a pas ce tiroir-caisse"
 
@@ -1233,7 +1234,7 @@ msgstr "Trop de tickets en une minute : patientez un instant avant d'en imprime
 msgid "Total"
 msgstr "Total"
 
-#: cloudprnt/receipt_markup.py:101
+#: cloudprnt/receipt_markup.py:112
 msgid "Total product"
 msgstr "Total produits"
 
@@ -1262,14 +1263,14 @@ msgstr ""
 msgid "User Name"
 msgstr ""
 
-#: cloudprnt/receipt_markup.py:105
+#: cloudprnt/receipt_markup.py:116
 msgid "VAT number"
 msgstr "Numéro de TVA"
 
-#: cloudprnt/receipt_markup.py:418
+#: cloudprnt/receipt_markup.py:441
 #: cloudprnt/tests/test_provisional_ticket.py:49
 #: cloudprnt/tests/test_provisional_ticket.py:688
-#: cloudprnt/tests/test_receipt_markup.py:90
+#: cloudprnt/tests/test_receipt_markup.py:91
 #, python-brace-format
 msgid "VAT {0} %"
 msgstr ""
@@ -1338,7 +1339,7 @@ msgstr "{0} doit commencer par http:// ou https://"
 msgid "{0} people"
 msgstr ""
 
-#: cloudprnt/api.py:28 cloudprnt/drawer.py:78 cloudprnt/kitchen_ticket.py:83
+#: cloudprnt/api.py:29 cloudprnt/drawer.py:78 cloudprnt/kitchen_ticket.py:83
 #: cloudprnt/provisional_ticket.py:199 cloudprnt/provisional_ticket.py:203
 #: cloudprnt/provisional_ticket.py:384 cloudprnt/provisional_ticket.py:428
 #: cloudprnt/provisional_ticket.py:434
