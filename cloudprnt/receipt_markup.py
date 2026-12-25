@@ -87,9 +87,12 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 	if flt(doc.get("rounded_total")) and flt(doc.rounded_total) != flt(doc.grand_total):
 		lines.append(_column(f"{_('Rounded Total')}:", money(doc.rounded_total)))
 
-	gift_card_codes = [row.get("code") for row in doc.get("payment_gift_card") or [] if row.get("code")]
-	# //// Neoffice — a sale paid in another currency says the notes, the change and the rate, in POS Next's words (asked on 2026-12-24)
+	# //// Neoffice — what the till says of the other currency it takes, in POS Next's words: the total in it, under the one in the
+	# //// till's own money whatever the sale was paid with (asked on 2026-12-25), then the notes, the change and the rate (2026-12-24)
 	abroad = _paid_in_another_currency(doc)
+	lines += [_column(f"{line.label}:", line.value) for line in (abroad and abroad.under_the_total) or []]
+
+	gift_card_codes = [row.get("code") for row in doc.get("payment_gift_card") or [] if row.get("code")]
 	for position, payment in enumerate(doc.get("payments") or []):
 		if not flt(payment.amount):
 			continue
@@ -103,7 +106,7 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		lines.append(_column(f"{label}:", money(payment.amount)))
 	if flt(doc.get("change_amount")):
 		# //// Neoffice — « 6.10 CHF » beside notes in euros
-		given = abroad.change if abroad else money(doc.change_amount)
+		given = abroad.change if abroad and any(abroad.rows) else money(doc.change_amount)
 		lines.append(_column(f"{_('Change Amount')}:", given))
 	# //// Neoffice — « 1 EUR = 0.93 CHF »
 	if abroad:
@@ -134,9 +137,9 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 
 # //// Neoffice — added function (no upstream equivalent)
 def _paid_in_another_currency(doc):
-	"""What the receipt says of a sale paid in another currency than the till's (asked on 2026-12-24): the notes, the change given in that
-	currency, the rate. POS Next holds the one rule every ticket of the sale reads; None for a sale paid in the till's own money, or without
-	POS Next."""
+	"""What the receipt says of another currency than the till's own (asked on 2026-12-24): the total in it, the notes, the change given in
+	it, the rate. POS Next holds the one rule every ticket of the sale reads; None for a sale paid in the till's own money at a till that
+	takes no other one, or without POS Next."""
 	try:
 		from pos_next.currency_payments import on_the_ticket
 	except ImportError:

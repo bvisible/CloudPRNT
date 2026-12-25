@@ -158,6 +158,23 @@ class TestASalePaidInAnotherCurrency(FrappeTestCase):
 		)
 		self.assertNotIn(f"[column: left Cash in euros:; right {chf(12.5)}]", lines)
 
+	# //// Neoffice — at a till that takes euros, whatever the sale was paid with (asked on 2026-12-25): the francs stay the main amount
+	def test_the_total_in_euros_stands_under_the_one_in_francs(self):
+		said = frappe._dict(under_the_total=self.LINES[:1], rows=[None], change="7.50 CHF", rates=["1 EUR = 0.93 CHF"])
+		with patch("cloudprnt.receipt_markup._paid_in_another_currency", return_value=said):
+			lines = get_receipt_markup(sale(change_amount=7.5)).split("\n")
+		total = next(at for at, line in enumerate(lines) if line.startswith("[bold: on][column: left " + frappe._("Grand Total")))
+		self.assertEqual(
+			lines[total + 1 : total + 5],
+			[
+				"[column: left That is in euros:; right 13.45 EUR]",
+				f"[column: left Cash:; right {chf(20)}]",
+				# Paid in francs: its change is written as it always was
+				f"[column: left {frappe._('Change Amount')}:; right {chf(7.5)}]",
+				"1 EUR = 0.93 CHF",
+			],
+		)
+
 	def test_the_change_given_in_francs_says_its_currency(self):
 		lines = self.receipt(
 			[self.LINES[1:2]], [frappe._dict(mode_of_payment="Cash in euros", amount=18.6)], change_amount=6.1
