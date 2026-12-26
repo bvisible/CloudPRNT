@@ -193,8 +193,9 @@ def is_cash_sale(doc):
 
 def drawers_of_the_cash(doc, second_mode):
 	"""The drawers the cash of sale `doc` went in or came out of, a set of 1 and 2, on a till whose second drawer holds
-	the money of mode of payment `second_mode` (the euros, say) and the first one the rest. The change comes out of the
-	drawer whose account it is booked on: of the second one only when that is the account of `second_mode`."""
+	the money of mode of payment `second_mode` (the euros, say) and the first one the rest (`drawer.wired` says which
+	drawer of the printer each one is). The change comes out of the drawer whose account it is booked on: of the second
+	one only when that is the account of `second_mode`."""
 	modes = _modes_that_moved(doc)
 	drawers = {2} if second_mode in modes else set()
 	if _some_are_cash(modes - {second_mode}):

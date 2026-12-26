@@ -1374,3 +1374,11 @@ msgstr "Utiliser MQTT"
 #: cloudprnt/pos_invoice_markup.py:225
 msgid "on"
 msgstr "sur"
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Its Drawer"
+msgstr "Son tiroir"
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Which of the two drawers of the printer that money is in: 2, or 1 when they are the other way round. The rest of the cash is in the other one"
+msgstr "Dans lequel des deux tiroirs de l'imprimante cet argent est rangé : 2, ou 1 quand c'est l'inverse. Les autres espèces sont dans l'autre"

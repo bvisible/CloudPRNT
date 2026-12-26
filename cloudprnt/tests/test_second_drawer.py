@@ -96,7 +96,11 @@ class SecondDrawerCase(FrappeTestCase):
 		frappe.db.delete(jobs.DOCTYPE, {"printer": self.printer})
 		frappe.db.delete(drawer.DOCTYPE, {"pos_profile": PROFILE})
 		frappe.cache().delete_keys("cloudprnt_")
-		update_printer(self.printer, {"auto_print": 0, "open_drawer": "Cash payments", "second_drawer_mode": EUROS})
+		# //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
+		update_printer(
+			self.printer,
+			{"auto_print": 0, "open_drawer": "Cash payments", "second_drawer_mode": EUROS, "second_drawer_no": "2"},
+		)
 
 	def lines(self, name):
 		"""The drawers sale `name` opened, by the journal."""
@@ -139,6 +143,32 @@ class TestWhichDrawerASaleOpens(SecondDrawerCase):
 		self.assertEqual(self.opened_by((EUROS, 20)), (1,))
 		self.assertEqual(self.opened_by((FRANCS, 20)), (1,))
 		self.assertEqual(self.opened_by((CARD, 20)), ())
+
+	# //// Neoffice — the swap of the two drawers, here and in the two classes below (asked on 2026-12-26)
+	def test_the_two_drawers_are_swapped_by_a_setting(self):
+		"""Which of the printer's two outputs opens the drawer of the euros is a setting, whatever the cables do (asked on 2026-12-26)."""
+		update_printer(self.printer, {"second_drawer_no": "1"})
+		for what, drawers, payments, values in (
+			("francs", (2,), [(FRANCS, 50)], {"change": 30}),
+			("the exact euros", (1,), [(EUROS, 20)], {}),
+			("euros, change in francs", (1, 2), [(EUROS, 46.5)], {"change": 6.5}),
+			("euros, change in euros", (1,), [(EUROS, 46.5)], {"change": 6.5, "change_account": EUROS_ACCOUNT}),
+			("a card", (), [(CARD, 10)], {}),
+		):
+			with self.subTest(what):
+				self.assertEqual(self.opened_by(*payments, **values), drawers)
+		update_printer(self.printer, {"open_drawer": "Always"})
+		self.assertEqual(self.opened_by((CARD, 20)), (2,), "the till's own drawer, where it is now")
+
+	def test_one_drawer_is_the_first_whatever_the_swap_says(self):
+		update_printer(self.printer, {"second_drawer_mode": None, "second_drawer_no": "1"})
+		self.assertEqual(self.opened_by((EUROS, 20)), (1,))
+		self.assertEqual(self.opened_by((FRANCS, 20)), (1,))
+
+	def test_a_printer_set_before_the_swap_existed_keeps_its_drawers(self):
+		update_printer(self.printer, {"second_drawer_no": None})
+		self.assertEqual(self.opened_by((EUROS, 20)), (2,))
+		self.assertEqual(self.opened_by((FRANCS, 20)), (1,))
 
 	def test_a_drawer_set_to_never_open_stays_shut_the_second_too(self):
 		update_printer(self.printer, {"open_drawer": "Never"})
@@ -296,6 +326,16 @@ class TestOpeningWithoutASale(SecondDrawerCase):
 		self.assertEqual(self.drawer_asked(euros), ("Drawer 2", "2"))
 		self.assertEqual(self.drawer_asked(francs), ("Drawer 1", "1"), "the first one when none is named")
 
+	# //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
+	def test_the_drawer_a_cashier_names_is_found_where_it_is_wired(self):
+		"""The till names a drawer by the money it holds, 1 its own cash and 2 the other; the journal says the output opened."""
+		update_printer(self.printer, {"second_drawer_no": "1"})
+		with as_role(SELLER):
+			euros = drawer.open_from_till(PROFILE, "Give change", drawer_no=2)["opening"]
+			francs = drawer.open_from_till(PROFILE, "Give change")["opening"]
+		self.assertEqual(self.drawer_asked(euros), ("Drawer 1", "1"))
+		self.assertEqual(self.drawer_asked(francs), ("Drawer 2", "2"))
+
 	def test_a_drawer_the_till_does_not_have_is_refused(self):
 		with as_role(SELLER), self.assertRaises(frappe.ValidationError):
 			drawer.open_from_till(PROFILE, "Give change", drawer_no=3)
@@ -334,6 +374,22 @@ class TestTillSetting(SecondDrawerCase):
 			self.assertEqual(answer["second_drawer_mode"], EUROS, "a save that does not speak of it leaves it")
 			answer = till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_mode="")
 			self.assertIsNone(answer["second_drawer_mode"])
+
+	# //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
+	def test_a_till_says_which_drawer_holds_the_other_money_and_swaps_them(self):
+		with as_role("client_admin"):
+			answer = till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_mode=EUROS)
+			self.assertEqual(answer["second_drawer_no"], 2, "the second, until a person says otherwise")
+			answer = till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_no=1)
+			self.assertEqual((answer["second_drawer_mode"], answer["second_drawer_no"]), (EUROS, 1))
+			answer = till.set_till_printing(self.till, receipt_printer=self.printer, open_drawer="Always")
+			self.assertEqual(answer["second_drawer_no"], 1, "a save that does not speak of it leaves it")
+			answer = till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_no="7")
+			self.assertEqual(answer["second_drawer_no"], 2, "a printer has two drawers")
+			till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_no=1)
+			till.set_till_printing(self.till, receipt_printer=None)
+			answer = till.set_till_printing(self.till, receipt_printer=self.printer, second_drawer_mode=EUROS)
+			self.assertEqual(answer["second_drawer_no"], 2, "a printer that comes back starts anew")
 
 	def test_a_printer_that_leaves_the_till_leaves_its_second_drawer(self):
 		with as_role("client_admin"):

@@ -58,6 +58,7 @@ Security reports: see `SECURITY.md`.
   wire (order 1 `BEL`, order 2 `SUB`), with a cable for two drawers. *Mode of Payment of the Second Drawer* names the
   mode of payment whose cash is in it (the euros of a till that takes them): a sale then opens the drawers whose money
   moved, each once, and the journal (Cash Drawer Opening) has a line for each. Left empty, there is one drawer.
+  *Its Drawer* says which of the two it is, 2 by default: the two are swapped by the setting, not by the cables.
 - From the desk: the **Thermal receipt** button of a submitted POS sale, and **Open the cash drawer** in the
   settings, which opens it without printing.
 - From code: `cloudprnt.api.print_receipt(doctype, name, printer=None)`,

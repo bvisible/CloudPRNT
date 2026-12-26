@@ -7,12 +7,13 @@ drawer. The journal is kept; the print queue behind it is not.
 
 A Star printer drives two drawers through its one socket, each on its own wire. The second is an option of the printer
 row (`second_drawer_mode`: the mode of payment whose cash it holds, such as the euros of a till that takes them); each
-drawer opened has its own line in the journal.
+drawer opened has its own line in the journal. Which of the two holds that money is a setting (`second_drawer_no`, asked
+on 2026-12-26): see `wired`.
 """
 
 import frappe
 from frappe import _
-from frappe.utils import now_datetime
+from frappe.utils import cint, now_datetime  # //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
 
 from cloudprnt import guards
 from cloudprnt import print_queue_manager as jobs
@@ -29,6 +30,15 @@ SENT = "Sent"
 DRAWERS = {1: "Drawer 1", 2: "Drawer 2"}
 
 
+# //// Neoffice — added function (no upstream equivalent): the two drawers are swapped by a setting, not by their cables
+# //// (asked on 2026-12-26)
+def wired(row):
+	"""Where the money of printer `row` is: the number of the drawer that holds the till's own cash, then the number of the
+	one that holds the cash of `second_drawer_mode`. (1, 2), or (2, 1) when the setting swaps them. A printer with one
+	drawer has the first, whatever the swap says."""
+	return (2, 1) if row.get("second_drawer_mode") and cint(row.get("second_drawer_no")) == 1 else (1, 2)
+
+
 @frappe.whitelist()
 def open_from_till(
 	pos_profile: str | None,
@@ -38,7 +48,8 @@ def open_from_till(
 	drawer_no: int = 1,
 ):
 	"""Open the cash drawer of till `pos_profile` without a sale, for `reason` (one of REASONS; Other needs a
-	note): the first one, or the second (`drawer_no` 2) where the till has one. Any cashier whose till session on that
+	note): the one of its own cash, or the second (`drawer_no` 2: the one that holds the cash of `second_drawer_mode`)
+	where the till has one; `wired` says which drawer of the printer that is. Any cashier whose till session on that
 	profile is open may; the opening is journaled to them."""
 	guards.require("Sales Invoice", "create")
 	if reason not in REASONS:
@@ -52,8 +63,10 @@ def open_from_till(
 		frappe.throw(_("No CloudPRNT printer is set for this till"))
 	if drawer_no not in DRAWERS or (drawer_no == 2 and not row.second_drawer_mode):
 		frappe.throw(_("This till has no such cash drawer"))
-	result = order_opening(row, (drawer_no,))
-	opening = _record(pos_profile, reason, note, pos_opening_shift, row, result["job_token"], drawer_no=drawer_no)
+	# //// Neoffice — the till names a drawer by the money it holds, the printer by its number (2026-12-26)
+	number = wired(row)[drawer_no - 1]
+	result = order_opening(row, (number,))
+	opening = _record(pos_profile, reason, note, pos_opening_shift, row, result["job_token"], drawer_no=number)
 	return {"opening": opening, "printer": row.label}
 
 

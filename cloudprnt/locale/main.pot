@@ -1296,3 +1296,11 @@ msgstr ""
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
 msgid "Only when a second cash drawer is wired to this printer: the cash of this mode of payment goes in it"
 msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Its Drawer"
+msgstr ""
+
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:1
+msgid "Which of the two drawers of the printer that money is in: 2, or 1 when they are the other way round. The rest of the cash is in the other one"
+msgstr ""

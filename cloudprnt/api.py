@@ -45,8 +45,9 @@ def print_pos_invoice(invoice_name: str, printer: str | None = None, use_mqtt=Fa
 @frappe.whitelist()
 def open_cash_drawer(printer: str | None = None, drawer_no: int = 1):
 	"""Open the cash drawer wired to `printer` (the default printer when none), without printing: the first one, or the
-	second (`drawer_no` 2). The printer must be one the caller may open the drawer of (see `drawer.may_open`). Whoever
-	sets the printers may try the second drawer before the printer row names what it holds."""
+	second (`drawer_no` 2), as the printer numbers them, whatever money each holds. The printer must be one the caller
+	may open the drawer of (see `drawer.may_open`). Whoever sets the printers may try the second drawer before the
+	printer row names what it holds."""
 	guards.require("Sales Invoice", "create")
 	row = find_printer(printer)
 	if not drawer.may_open(row):
@@ -95,7 +96,7 @@ def print_on_submit(doc, method=None):
 def _drawers_of(doc, row):
 	"""The drawers of printer `row` that sale `doc` opens, (), (1,), (2,) or (1, 2): when, by CloudPRNT
 	Printers.open_drawer; which, by the money that moved where the printer has a second drawer
-	(CloudPRNT Printers.second_drawer_mode)."""
+	(CloudPRNT Printers.second_drawer_mode), and by the drawer that holds it (`drawer.wired`)."""
 	rule = row.open_drawer or DRAWER_FOR_CASH
 	if rule not in (DRAWER_ALWAYS, DRAWER_FOR_CASH):
 		return ()
@@ -104,7 +105,8 @@ def _drawers_of(doc, row):
 	drawers = drawers_of_the_cash(doc, row.second_drawer_mode)
 	if rule == DRAWER_ALWAYS:
 		drawers.add(1)
-	return tuple(sorted(drawers))
+	# //// Neoffice — 1 and 2 are the money so far; which drawer of the printer holds it is a setting (2026-12-26)
+	return tuple(sorted(drawer.wired(row)[holds - 1] for holds in drawers))
 
 
 def _queue_receipt(doc, row, at_the_sale=False):

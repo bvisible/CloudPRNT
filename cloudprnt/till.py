@@ -11,6 +11,7 @@ import frappe
 from frappe.utils import cint
 
 from cloudprnt import guards
+from cloudprnt.drawer import wired  # //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
 from cloudprnt.kitchen_ticket import (
 	TEXT_SIZES,
 	manual_print_stations,
@@ -82,6 +83,9 @@ def get_till_printing(pos_profile):
 		"open_drawer": (receipt.open_drawer or DRAWER_RULES[0]) if receipt else DRAWER_RULES[0],
 		# The mode of payment whose cash goes in the second drawer wired to the printer; None: there is one drawer
 		"second_drawer_mode": (receipt.second_drawer_mode or None) if receipt else None,
+		# //// Neoffice — which of the printer's two drawers that cash is in, 1 or 2; the rest of the cash is in the other
+		# //// one (asked on 2026-12-26)
+		"second_drawer_no": wired(receipt)[1] if receipt else 2,
 		"stations": stations,
 		"can_configure": bool(frappe.has_permission("CloudPRNT Settings", "write")),
 	}
@@ -109,10 +113,12 @@ def set_till_printing(
 	ticket_per_family=None,
 	print_at_send=None,
 	second_drawer_mode=None,
+	second_drawer_no=None,  # //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
 ):
 	"""Set how till `pos_profile` prints: its receipt printer (None: none), whether receipts print by themselves
 	when a sale is validated, when the drawer opens with a receipt, the mode of payment whose cash goes in a second
-	drawer wired to the printer ("": there is none; None: left as it is), the printer of each preparation station
+	drawer wired to the printer ("": there is none; None: left as it is) and which of the two drawers that is (1 or 2;
+	None: left as it is), the printer of each preparation station
 	({station: printer row or None}), which stations work on paper alone ({station: 0 or 1}: no screen, the
 	ticket is all the kitchen reads; a station with no printer cannot be), and the size of the writing of each
 	station's kitchen tickets ({station: Large, Medium or Small}), and which stations print a ticket for each
@@ -138,6 +144,7 @@ def set_till_printing(
 			row.pos_profile = None
 			row.auto_print = 0
 			row.second_drawer_mode = None
+			row.second_drawer_no = "2"  # //// Neoffice — the swap of the two drawers (asked on 2026-12-26)
 		if receipt_printer and row.name == receipt_printer:
 			row.pos_profile = pos_profile
 			if auto_print is not None:
@@ -146,6 +153,9 @@ def set_till_printing(
 				row.open_drawer = open_drawer
 			if second_drawer_mode is not None:
 				row.second_drawer_mode = second_drawer_mode or None
+			# //// Neoffice — the drawer that cash is in, 2 unless it is said to be 1 (2026-12-26)
+			if second_drawer_no is not None:
+				row.second_drawer_no = "1" if cint(second_drawer_no) == 1 else "2"
 	if stations is not None:
 		for row in settings.printers:
 			kept = [station for station in stations_of(row) if station not in stations]
