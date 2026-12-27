@@ -45,6 +45,16 @@ msgstr "80mm"
 msgid "A cash drawer is wired to the printer's drawer port"
 msgstr "Un tiroir-caisse est branché sur le port tiroir de l'imprimante"
 
+#. Description of the 'Cash Drawer Seen' (Check) field in DocType 'CloudPRNT
+#. Printers'
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json
+msgid ""
+"A cash drawer was plugged into this printer once: the till says when it "
+"no longer is"
+msgstr ""
+"Un tiroir-caisse a déjà été branché sur cette imprimante : la caisse "
+"indique quand ce n'est plus le cas"
+
 #. Name of a role
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:166
 msgid "Accounts Manager"
@@ -156,6 +166,11 @@ msgstr "Tiroir-caisse ouvert"
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:148
 msgid "Cash Drawer Opening"
 msgstr "Ouverture du tiroir-caisse"
+
+#. Label of a Check field in DocType 'CloudPRNT Printers'
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json
+msgid "Cash Drawer Seen"
+msgstr "Tiroir-caisse détecté"
 
 #: cloudprnt/api.py:70
 #, python-brace-format

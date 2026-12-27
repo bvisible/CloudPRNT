@@ -19,7 +19,7 @@ from cloudprnt.kitchen_ticket import (
 	text_size_of,
 	ticket_per_family_stations,
 )
-from cloudprnt.printers import SETTINGS, all_printers, stations_of
+from cloudprnt.printers import SETTINGS, all_printers, is_silent, stations_of
 
 DRAWER_RULES = ("Cash payments", "Always", "Never")
 _PUBLIC = (
@@ -30,6 +30,7 @@ _PUBLIC = (
 	"client_type",
 	"paper_width",
 	"drawer_connected",
+	"drawer_seen",  # //// Neoffice — with drawer_connected at 0: the cable of the drawer was pulled out (asked on 2026-12-27)
 	"paper_low",
 	"paper_empty",
 	"cover_open",
@@ -77,7 +78,7 @@ def get_till_printing(pos_profile):
 				}
 			)
 	return {
-		"printers": [{key: row.get(key) for key in _PUBLIC} for row in printers],
+		"printers": [_as_the_till_reads_it(row) for row in printers],
 		"receipt_printer": receipt.name if receipt else None,
 		"auto_print": cint(receipt.auto_print) if receipt else 0,
 		"open_drawer": (receipt.open_drawer or DRAWER_RULES[0]) if receipt else DRAWER_RULES[0],
@@ -89,6 +90,12 @@ def get_till_printing(pos_profile):
 		"stations": stations,
 		"can_configure": bool(frappe.has_permission("CloudPRNT Settings", "write")),
 	}
+
+
+# //// Neoffice — added function (no upstream equivalent): a printer that polls no more is off now, not at the next scheduled check (asked on 2026-12-27)
+def _as_the_till_reads_it(row):
+	"""What the till is told of printer `row`: never its account, and « off » as soon as it has been silent for too long."""
+	return {**{key: row.get(key) for key in _PUBLIC}, "online": 1 if row.online and not is_silent(row) else 0}
 
 
 def _restaurant_filters(pos_profile):

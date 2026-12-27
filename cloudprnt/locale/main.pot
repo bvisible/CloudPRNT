@@ -44,6 +44,14 @@ msgstr ""
 msgid "A cash drawer is wired to the printer's drawer port"
 msgstr ""
 
+#. Description of the 'Cash Drawer Seen' (Check) field in DocType 'CloudPRNT
+#. Printers'
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json
+msgid ""
+"A cash drawer was plugged into this printer once: the till says when it "
+"no longer is"
+msgstr ""
+
 #. Name of a role
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:155
 msgid "Accounts Manager"
@@ -144,6 +152,11 @@ msgstr ""
 #. Name of a DocType
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:137
 msgid "Cash Drawer Opening"
+msgstr ""
+
+#. Label of a Check field in DocType 'CloudPRNT Printers'
+#: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json
+msgid "Cash Drawer Seen"
 msgstr ""
 
 #: cloudprnt/api.py:57

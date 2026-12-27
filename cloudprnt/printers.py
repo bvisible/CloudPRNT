@@ -9,6 +9,7 @@ import re
 
 import frappe
 from frappe import _
+from frappe.utils import add_to_date, now_datetime
 
 SETTINGS = "CloudPRNT Settings"
 PRINTER = "CloudPRNT Printers"
@@ -34,6 +35,7 @@ SERVER_FIELDS = (
 	"paper_empty",
 	"paper_low",
 	"drawer_connected",
+	"drawer_seen",  # //// Neoffice — a drawer was plugged in once: the till says when it no longer is (asked on 2026-12-27)
 	"drawer_open",
 	"compulsion_switch",
 	"cutter_error",
@@ -145,12 +147,16 @@ def update_printer(name, values):
 SILENT_AFTER_SECONDS = 120
 
 
+# //// Neoffice — read on the spot by the till too, which learnt that its printer was off up to four minutes late (asked on 2026-12-27)
+def is_silent(row):
+	"""Whether a printer polls no more: off, unplugged or cut from the network. It polls every few seconds while it is on,
+	and its last poll is written down once a minute."""
+	return not row.last_seen or row.last_seen < add_to_date(now_datetime(), seconds=-SILENT_AFTER_SECONDS)
+
+
 def mark_silent_printers_offline():
 	"""Scheduled: a printer polls every few seconds while it is on and connected; one silent for two minutes is
 	off, unplugged or cut from the network."""
-	from frappe.utils import add_to_date, now_datetime
-
-	cutoff = add_to_date(now_datetime(), seconds=-SILENT_AFTER_SECONDS)
 	for row in all_printers():
-		if row.online and (not row.last_seen or row.last_seen < cutoff):
+		if row.online and is_silent(row):
 			update_printer(row.name, {"online": 0, "status": _("Offline")})

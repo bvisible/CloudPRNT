@@ -302,6 +302,9 @@ def _record_status(printer, body):
 	# The status is read again when the ASB changed, and when the printer comes back from being marked offline.
 	if not (isinstance(last, dict) and last.get("asb") == asb) or not printer.online:
 		values.update(_status_fields(render.decode_status(asb), code))
+		# //// Neoffice — a drawer plugged in once is remembered: the till says that its cable was pulled out (asked on 2026-12-27)
+		if values.get("drawer_connected") or printer.drawer_connected:
+			values["drawer_seen"] = 1
 	update_printer(printer.name, values)
 	frappe.cache().set_value(key, {**state, "written": now.timestamp()}, expires_in_sec=3600)
 

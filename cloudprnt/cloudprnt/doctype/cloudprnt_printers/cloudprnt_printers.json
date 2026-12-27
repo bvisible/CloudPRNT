@@ -35,6 +35,7 @@
   "printing_in_progress",
   "section_status",
   "drawer_connected",
+  "drawer_seen",
   "drawer_open",
   "paper_low",
   "paper_empty",
@@ -245,6 +246,13 @@
    "description": "A cash drawer is wired to the printer's drawer port"
   },
   {
+   "fieldname": "drawer_seen",
+   "fieldtype": "Check",
+   "label": "Cash Drawer Seen",
+   "read_only": 1,
+   "description": "A cash drawer was plugged into this printer once: the till says when it no longer is"
+  },
+  {
    "fieldname": "drawer_open",
    "fieldtype": "Check",
    "label": "Cash Drawer Open",
@@ -326,7 +334,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-26 12:00:00.000000",
+ "modified": "2026-12-27 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "CloudPRNT",
  "name": "CloudPRNT Printers",
