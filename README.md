@@ -61,7 +61,8 @@ Security reports: see `SECURITY.md`.
   *Its Drawer* says which of the two it is, 2 by default: the two are swapped by the setting, not by the cables.
 - **What the printer lacks, the till reads** (`cloudprnt.till.get_till_printing`): off (no poll for two minutes), its cover
   open, no paper, little paper left. A drawer plugged in once is remembered (*Cash Drawer Seen*), so that the till can say
-  that its cable was pulled out, and says nothing of a drawer where there never was one.
+  that its cable was pulled out, and says nothing of a drawer where there never was one. A drawer taken away for good is
+  forgotten at a press on the till (`cloudprnt.till.forget_the_drawer`), until the next one is plugged in.
 - From the desk: the **Thermal receipt** button of a submitted POS sale, and **Open the cash drawer** in the
   settings, which opens it without printing.
 - From code: `cloudprnt.api.print_receipt(doctype, name, printer=None)`,

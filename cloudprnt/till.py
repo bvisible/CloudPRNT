@@ -8,6 +8,7 @@ write them through here.
 import json
 
 import frappe
+from frappe import _
 from frappe.utils import cint
 
 from cloudprnt import guards
@@ -19,7 +20,7 @@ from cloudprnt.kitchen_ticket import (
 	text_size_of,
 	ticket_per_family_stations,
 )
-from cloudprnt.printers import SETTINGS, all_printers, is_silent, stations_of
+from cloudprnt.printers import SETTINGS, all_printers, get_printer, is_silent, stations_of, update_printer
 
 DRAWER_RULES = ("Cash payments", "Always", "Never")
 _PUBLIC = (
@@ -96,6 +97,18 @@ def get_till_printing(pos_profile):
 def _as_the_till_reads_it(row):
 	"""What the till is told of printer `row`: never its account, and « off » as soon as it has been silent for too long."""
 	return {**{key: row.get(key) for key in _PUBLIC}, "online": 1 if row.online and not is_silent(row) else 0}
+
+
+# //// Neoffice — added function (no upstream equivalent): the cash drawer of a printer was taken away for good, and the till went on saying that its cable was out (asked on 2026-12-27)
+@frappe.whitelist(methods=["POST"])
+def forget_the_drawer(printer: str):
+	"""The cash drawer of `printer` (its row) was taken away for good: the till says no more that it is unplugged. The next one plugged in is
+	seen by itself."""
+	guards.require("CloudPRNT Settings", "write")
+	row = get_printer(printer)
+	if not row:
+		frappe.throw(_("CloudPRNT printer {0} not found").format(printer))
+	update_printer(row.name, {"drawer_seen": 0})
 
 
 def _restaurant_filters(pos_profile):

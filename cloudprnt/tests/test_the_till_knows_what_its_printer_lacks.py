@@ -8,6 +8,7 @@ nothing of a drawer, and a till whose drawer is no longer plugged in is told at 
 from unittest.mock import patch
 
 import frappe
+from frappe.tests.roles import as_role
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_to_date, now_datetime
 
@@ -17,11 +18,14 @@ from cloudprnt.printers import SILENT_AFTER_SECONDS, get_printer, update_printer
 from cloudprnt.tests.test_protocol import DRAWER_WIRED, MAC, PAPER_EMPTY, READY, poll
 
 PROFILE = "_Test CloudPRNT Trouble"
+#: What a printer with no drawer says without paper (read on ours on 2026-12-27)
+PAPER_EMPTY_WITHOUT_A_DRAWER = "2f c 8 0 0 c 0 0 0 0 0 0 0 0 0"
 #: What Star's cputil answers for each status, so that these tests need no cputil (it runs on linux x86-64 only)
 DECODED = {
 	READY: {"Online": True, "Detail": {}},
 	DRAWER_WIRED: {"Online": True, "Detail": {"ExternalDevive1Connected": True}},
 	PAPER_EMPTY: {"Online": False, "PaperEmpty": True, "Detail": {"ExternalDevive1Connected": True}},
+	PAPER_EMPTY_WITHOUT_A_DRAWER: {"Online": False, "PaperEmpty": True, "Detail": {}},
 }
 
 
@@ -86,6 +90,27 @@ class TestThePrinterInTrouble(FrappeTestCase):
 		self.says(DRAWER_WIRED)
 		form.save()
 		self.assertEqual(get_printer(self.printer).drawer_seen, 1)
+
+	def test_a_drawer_taken_away_for_good_is_forgotten_until_one_is_plugged_in_again(self):
+		self.says(DRAWER_WIRED, READY)
+		till.forget_the_drawer(self.printer)
+		self.assertEqual((self.read()["drawer_connected"], self.read()["drawer_seen"]), (0, 0))
+		self.says(READY, PAPER_EMPTY_WITHOUT_A_DRAWER, READY)
+		self.assertEqual(self.read()["drawer_seen"], 0)
+		self.says(DRAWER_WIRED, READY)
+		self.assertEqual((self.read()["drawer_connected"], self.read()["drawer_seen"]), (0, 1))
+
+	def test_only_who_sets_the_printers_says_that_the_drawer_was_taken_away(self):
+		self.says(DRAWER_WIRED, READY)
+		with as_role("cashier"):
+			self.assertRaises(frappe.PermissionError, till.forget_the_drawer, self.printer)
+		self.assertEqual(self.read()["drawer_seen"], 1)
+		with as_role("client_admin"):
+			till.forget_the_drawer(self.printer)
+		self.assertEqual(self.read()["drawer_seen"], 0)
+
+	def test_a_printer_that_was_removed_meanwhile_is_said_so(self):
+		self.assertRaises(frappe.ValidationError, till.forget_the_drawer, "no-such-row")
 
 	def test_the_till_knows_that_there_is_no_paper(self):
 		self.says(DRAWER_WIRED, PAPER_EMPTY)
