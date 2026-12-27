@@ -102,7 +102,8 @@ class TestThePrinterInTrouble(FrappeTestCase):
 
 	def test_only_who_sets_the_printers_says_that_the_drawer_was_taken_away(self):
 		self.says(DRAWER_WIRED, READY)
-		with as_role("cashier"):
+		# The cashier of a till is POS Next's, and this app also runs without it
+		with as_role("sales_user"):
 			self.assertRaises(frappe.PermissionError, till.forget_the_drawer, self.printer)
 		self.assertEqual(self.read()["drawer_seen"], 1)
 		with as_role("client_admin"):
