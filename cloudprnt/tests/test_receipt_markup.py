@@ -116,6 +116,23 @@ class TestReceiptMarkup(FrappeTestCase):
 		self.assertEqual(vat_lines(sale(taxes=[tax], item_wise_tax_details=saved, **common)), expected)
 		self.assertEqual(vat_lines(sale(taxes=[tax], _item_wise_tax_details=in_memory, **common)), expected)
 
+	# //// Neoffice — an offer on the whole sale and a gift card add up, and the invoice has one discount (29.12.2026)
+	def test_what_the_house_takes_off_and_what_a_gift_card_pays_are_two_lines(self):
+		def said(by_card, **changes):
+			with patch("cloudprnt.receipt_markup._by_a_gift_card", return_value=by_card):
+				markup = get_receipt_markup(sale(**changes))
+			labels = (frappe._("Discount"), frappe._("Gift Card"))
+			return [next((line for line in markup.splitlines() if f"left {label}:" in line), None) for label in labels]
+
+		def line(label, amount):
+			return _column(f"{frappe._(label)}:", chf(amount))
+
+		self.assertEqual(said(40, discount_amount=50), [line("Discount", 10), line("Gift Card", 40)])
+		self.assertEqual(said(40, discount_amount=40), [None, line("Gift Card", 40)])
+		self.assertEqual(said(0, discount_amount=10), [line("Discount", 10), None])
+		self.assertEqual(said(0, discount_amount=0), [None, None])
+		self.assertEqual(said(40, discount_amount=-50), [line("Discount", -10), line("Gift Card", -40)], "a return, below zero")
+
 	def test_a_tax_added_on_top_shows_the_net_total(self):
 		doc = sale()
 		doc.taxes[0].included_in_print_rate = 0

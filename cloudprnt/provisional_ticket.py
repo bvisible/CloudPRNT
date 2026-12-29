@@ -45,6 +45,7 @@ from cloudprnt.receipt_markup import (
 	charged_taxes,
 	menu_rows,
 	printable,
+	taken_off_the_whole,  # //// Neoffice — the discount and what a gift card pays, a line each (29.12.2026)
 	vat_lines,
 )
 
@@ -113,7 +114,8 @@ class NoTicketPrinter(frappe.ValidationError):
 def print_provisional_ticket(order):
 	"""Print the provisional ticket of `order` (JSON), the order the till shows: `pos_profile` (the till), the table
 	(`restaurant_table`) or the takeaway order (`is_takeaway`, `takeaway_number`), `draft` (the open order the server
-	holds for it, read only), `customer`, `discount_amount` and `items`, shaped as the till's payment sends them.
+	holds for it, read only), `customer`, `discount_amount` (and how much of it a gift card pays, `paid_by_gift_card`) and `items`,
+	shaped as the till's payment sends them.
 	Prints on the receipt printer of that till.
 
 	Whatever is wrong with the order is a refusal the till shows (a ValidationError, by its plain name), never a crash
@@ -159,7 +161,8 @@ def _print(order):
 	paper = row.paper_width or frappe.db.get_single_value("CloudPRNT Settings", "default_paper_width")
 	result = jobs.enqueue(
 		row,
-		get_provisional_ticket_markup(doc, paper_width=paper, paid=paid),
+		# //// Neoffice — `by_card`: what a gift card pays of it, on a line of its own (29.12.2026)
+		get_provisional_ticket_markup(doc, paper_width=paper, paid=paid, by_card=order["paid_by_gift_card"]),
 		reference_doctype="Sales Invoice" if draft else None,
 		reference_name=draft.name if draft else None,
 		# open_drawer is left out: a provisional ticket never opens the cash drawer
@@ -232,6 +235,8 @@ def _parse(order):
 	order["items"] = [_clean_line(line) for line in lines if isinstance(line, dict) and line.get("item_code")]
 	if order.get("discount_amount") not in (None, ""):
 		order["discount_amount"] = _number(order["discount_amount"], "discount_amount")
+	# //// Neoffice — how much of that discount a gift card pays: a line of its own on the paper (29.12.2026). A till page opened before says none
+	order["paid_by_gift_card"] = _number(order.get("paid_by_gift_card") or 0, "paid_by_gift_card")
 	number = order.get("takeaway_number")
 	order["takeaway_number"] = _text_value(number, "takeaway_number") if isinstance(number, (str, int, float)) else ""
 	# //// Neoffice — the note of the table the order is of (POS Next, NeoResto lot 1, notes): a whole number from 1 to 99, else none (a till that knows no
@@ -549,7 +554,7 @@ def already_paid(draft, restaurant=None):
 	return max(flt(draft.paid_amount) - tips, 0.0)
 
 
-def get_provisional_ticket_markup(doc, paper_width=80, paid=0):
+def get_provisional_ticket_markup(doc, paper_width=80, paid=0, by_card=0):  # //// Neoffice — `by_card`, see `taken_off_the_whole`
 	"""Star Document Markup of the provisional ticket of `doc`, an order priced by ERPNext (build_unsaved_invoice)."""
 	chars = LINE_CHARS.get(_width(paper_width), 48)
 	rule = "-" * chars
@@ -593,8 +598,9 @@ def get_provisional_ticket_markup(doc, paper_width=80, paid=0):
 	out.append(rule)
 
 	# The totals as ERPNext worked them out, laid out as on the paid receipt (receipt_markup)
-	if flt(doc.get("discount_amount")):
-		_fit(out, f"{_('Discount')}:", money(doc.discount_amount), chars)
+	# //// Neoffice — what the house took off, then what a gift card pays (29.12.2026)
+	for label, amount in taken_off_the_whole(doc, by_card):
+		_fit(out, f"{label}:", money(amount), chars)
 	if any(not tax.get("included_in_print_rate") for tax in charged_taxes(doc)):
 		_fit(out, f"{_('Net Total')}:", money(doc.net_total), chars)
 	for label, _base, amount in vat_lines(doc):

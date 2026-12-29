@@ -75,8 +75,8 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		lines.append(f"{_('Gift card with a value of')} {money(value)}: {_text(code)}")
 	lines += [rule, ""]
 
-	if flt(doc.get("discount_amount")):
-		lines.append(_column(f"{_('Discount')}:", money(doc.discount_amount)))
+	# //// Neoffice — what the house took off, then what a gift card paid of it (29.12.2026)
+	lines += [_column(f"{label}:", money(amount)) for label, amount in taken_off_the_whole(doc)]
 	taxes = charged_taxes(doc)
 	if any(not tax.get("included_in_print_rate") for tax in taxes):
 		lines.append(_column(f"{_('Net Total')}:", money(doc.net_total)))
@@ -133,6 +133,29 @@ def get_receipt_markup(doctype, name=None, paper_width=80):
 		"[cut: feed; partial]",
 	]
 	return "\n".join(lines)
+
+
+# //// Neoffice — added function (no upstream equivalent)
+def taken_off_the_whole(doc, by_card=None):
+	"""What is taken off the whole sale, a line each: the discount of the house, and what a gift card paid of it. An invoice has one discount, and an offer
+	on the whole sale and a gift card add up in it (29.12.2026); POS Next says the part of the card. `by_card` is that part when the sale is not saved yet."""
+	whole = flt(doc.get("discount_amount"))
+	by_card = min(max(flt(_by_a_gift_card(doc) if by_card is None else by_card), 0), abs(whole))
+	if whole < 0:  # a return: its amounts are below zero
+		by_card = -by_card
+	return [(label, flt(amount, 2)) for label, amount in ((_("Discount"), whole - by_card), (_("Gift Card"), by_card)) if flt(amount, 2)]
+
+
+# //// Neoffice — added function (no upstream equivalent)
+def _by_a_gift_card(doc):
+	"""What a gift card paid of a sale, or had back from a return, as POS Next says it; nothing where there is no POS Next, or one that does not say it yet."""
+	if not flt(doc.get("discount_amount")):
+		return 0
+	try:
+		from pos_next.api.gift_cards import what_a_gift_card_took
+	except ImportError:
+		return 0
+	return what_a_gift_card_took(doc)
 
 
 # //// Neoffice — added function (no upstream equivalent)

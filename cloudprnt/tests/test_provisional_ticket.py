@@ -265,6 +265,12 @@ class TestTheTicketsLayout(FrappeTestCase):
 		self.assertIn(f"[column: left {frappe._('Discount')}:; right {chf(5)}]", markup)
 		self.assertIn(f"[column: left {frappe._('Net Total')}:; right {chf(107.88)}]", markup)
 
+	# //// Neoffice — an offer on the whole ticket and a gift card add up (29.12.2026)
+	def test_what_a_gift_card_pays_is_a_line_of_its_own(self):
+		markup = self.markup(written_order(discount_amount=50.0), by_card=40)
+		self.assertIn(f"[column: left {frappe._('Discount')}:; right {chf(10)}]", markup)
+		self.assertIn(f"[column: left {frappe._('Gift Card')}:; right {chf(40)}]", markup)
+
 	def test_every_line_fits_the_paper_58_mm_included(self):
 		for paper, chars in (("58mm", 32), (80, 48)):
 			markup = self.markup(written_order(company="A restaurant with a long name"), paper_width=paper, paid=20)
@@ -636,6 +642,13 @@ class TestTheAmountsAreERPNexts(RealTill):
 		order = self.order([self.line(self.steak, 2, 38.5)], discount_amount=10, coupon_code="_TEST-PROV-COUPON")
 		_answer, job = self.printed(order)
 		self.assertIn(f"[column: left {frappe._('Discount')}:; right {chf(10)}]", job.job_data)
+		self.assertIn(f"right {chf(67)}]", job.job_data)
+
+		# //// Neoffice — with a gift card for 6.00 of it, the two are said
+		order["paid_by_gift_card"] = 6
+		_answer, job = self.printed(order)
+		self.assertIn(f"[column: left {frappe._('Discount')}:; right {chf(4)}]", job.job_data)
+		self.assertIn(f"[column: left {frappe._('Gift Card')}:; right {chf(6)}]", job.job_data)
 		self.assertIn(f"right {chf(67)}]", job.job_data)
 
 	def test_a_price_set_by_hand_is_the_one_printed_when_the_till_lets_the_cashier_set_it(self):
