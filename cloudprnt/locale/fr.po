@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  CloudPRNT\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:18+0000\n"
+"POT-Creation-Date: 2026-12-30 10:11+0000\n"
 "PO-Revision-Date: 2024-12-20 12:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -75,11 +75,11 @@ msgstr "Ajout"
 msgid "Admin"
 msgstr "Administrateur"
 
-#: cloudprnt/provisional_ticket.py:608
+#: cloudprnt/provisional_ticket.py:614
 #: cloudprnt/tests/test_provisional_ticket.py:215
 #: cloudprnt/tests/test_provisional_ticket.py:217
-#: cloudprnt/tests/test_provisional_ticket.py:711
-#: cloudprnt/tests/test_provisional_ticket.py:929
+#: cloudprnt/tests/test_provisional_ticket.py:724
+#: cloudprnt/tests/test_provisional_ticket.py:942
 msgid "Already paid"
 msgstr "Déjà payé"
 
@@ -89,7 +89,7 @@ msgstr "Déjà payé"
 msgid "Always"
 msgstr "Toujours"
 
-#: cloudprnt/provisional_ticket.py:228
+#: cloudprnt/provisional_ticket.py:231
 #, python-brace-format
 msgid "An order of more than {0} lines cannot be printed"
 msgstr "Une commande de plus de {0} lignes ne peut pas être imprimée"
@@ -109,7 +109,7 @@ msgstr "N° de lot"
 msgid "Beeper {0}"
 msgstr "Bipeur {0}"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the black_mark_error (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:318
 msgid "Black Mark Error"
 msgstr "Erreur de marque noire"
@@ -118,17 +118,18 @@ msgstr "Erreur de marque noire"
 msgid "Bold"
 msgstr ""
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the broker_account (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:160
 msgid "Broker Account"
 msgstr "Compte broker"
 
-#. Label of a Small Text field in DocType 'CloudPRNT Printers'
+#. Label of the broker_connection (Small Text) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:167
 msgid "Broker Connection"
 msgstr "Connexion au broker"
 
-#. Label of a Int field in DocType 'CloudPRNT Print Queue'
+#. Label of the buzzer (Int) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:119
 msgid "Buzzer Rings"
 msgstr "Nombre de bips du buzzer"
@@ -143,17 +144,17 @@ msgstr "ANNULÉ {0}"
 msgid "COPY {0}"
 msgstr "COPIE {0}"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the instant_capable (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:153
 msgid "Can Print Instantly"
 msgstr "Peut imprimer instantanément"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the drawer_connected (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:244
 msgid "Cash Drawer Connected"
 msgstr "Tiroir-caisse branché"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the drawer_open (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:258
 msgid "Cash Drawer Open"
 msgstr "Tiroir-caisse ouvert"
@@ -163,7 +164,7 @@ msgstr "Tiroir-caisse ouvert"
 msgid "Cash Drawer Opening"
 msgstr "Ouverture du tiroir-caisse"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the drawer_seen (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:251
 msgid "Cash Drawer Seen"
 msgstr "Tiroir-caisse détecté"
@@ -188,9 +189,9 @@ msgstr "Paiements en espèces"
 msgid "Cashier"
 msgstr "Caissier"
 
-#: cloudprnt/receipt_markup.py:110 cloudprnt/tests/test_receipt_markup.py:173
-#: cloudprnt/tests/test_receipt_markup.py:182
-#: cloudprnt/tests/test_receipt_markup.py:189
+#: cloudprnt/receipt_markup.py:110 cloudprnt/tests/test_receipt_markup.py:190
+#: cloudprnt/tests/test_receipt_markup.py:199
+#: cloudprnt/tests/test_receipt_markup.py:206
 msgid "Change Amount"
 msgstr "Monnaie rendue"
 
@@ -210,7 +211,7 @@ msgstr "Journaux CloudPRNT"
 
 #. Name of a DocType
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:206
-#: cloudprnt/provisional_ticket.py:199 cloudprnt/provisional_ticket.py:203
+#: cloudprnt/provisional_ticket.py:202 cloudprnt/provisional_ticket.py:206
 msgid "CloudPRNT Print Queue"
 msgstr "File d'impression CloudPRNT"
 
@@ -224,7 +225,7 @@ msgstr "Imprimantes CloudPRNT"
 msgid "CloudPRNT Settings"
 msgstr "Paramètres CloudPRNT"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the client_version (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:186
 msgid "CloudPRNT Version"
 msgstr "Version CloudPRNT"
@@ -243,7 +244,7 @@ msgstr "Imprimante CloudPRNT {0} introuvable"
 msgid "Command"
 msgstr "Commande"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the compulsion_switch (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:282
 msgid "Compulsion Switch"
 msgstr "Commutateur de compulsion"
@@ -252,7 +253,7 @@ msgstr "Commutateur de compulsion"
 msgid "Configure the printer"
 msgstr "Configurer l'imprimante"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the cover_open (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:276
 msgid "Cover Open"
 msgstr "Couvercle ouvert"
@@ -269,39 +270,42 @@ msgstr ""
 msgid "Currency"
 msgstr "Devise"
 
-#: cloudprnt/receipt_markup.py:48 cloudprnt/tests/test_receipt_markup.py:229
+#: cloudprnt/receipt_markup.py:48 cloudprnt/tests/test_receipt_markup.py:246
 msgid "Customer"
 msgstr "Client"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the cutter_error (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:288
 msgid "Cutter Error"
 msgstr "Erreur du massicot"
 
-#. Label of a Datetime field in DocType 'CloudPRNT Logs'
+#. Label of the datetime (Datetime) field in DocType 'CloudPRNT Logs'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_logs/cloudprnt_logs.json:16
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.py:139
-#: cloudprnt/provisional_ticket.py:570 cloudprnt/receipt_markup.py:46
+#: cloudprnt/provisional_ticket.py:575 cloudprnt/receipt_markup.py:46
 #: cloudprnt/tests/test_provisional_ticket.py:188
 msgid "Date"
 msgstr "Date"
 
-#. Label of a Select field in DocType 'CloudPRNT Settings'
+#. Label of the default_paper_width (Select) field in DocType 'CloudPRNT
+#. Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:57
 msgid "Default Paper Width"
 msgstr "Largeur de papier par défaut"
 
-#. Label of a Select field in DocType 'CloudPRNT Settings'
+#. Label of the default_printer (Select) field in DocType 'CloudPRNT Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:47
 msgid "Default Printer"
 msgstr "Imprimante par défaut"
 
-#. Label of a Section Break field in DocType 'CloudPRNT Settings'
+#. Label of the section_defaults (Section Break) field in DocType 'CloudPRNT
+#. Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:42
 msgid "Defaults"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'CloudPRNT Print Queue'
+#. Label of the section_delivery (Section Break) field in DocType 'CloudPRNT
+#. Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:131
 msgid "Delivery"
 msgstr ""
@@ -322,19 +326,22 @@ msgstr ""
 msgid "Detected printers"
 msgstr "Imprimantes détectées"
 
-#: cloudprnt/provisional_ticket.py:597 cloudprnt/receipt_markup.py:79
+#: cloudprnt/receipt_markup.py:146
 #: cloudprnt/tests/test_provisional_ticket.py:265
-#: cloudprnt/tests/test_provisional_ticket.py:628
-#: cloudprnt/tests/test_provisional_ticket.py:638
+#: cloudprnt/tests/test_provisional_ticket.py:271
+#: cloudprnt/tests/test_provisional_ticket.py:634
+#: cloudprnt/tests/test_provisional_ticket.py:644
+#: cloudprnt/tests/test_provisional_ticket.py:650
+#: cloudprnt/tests/test_receipt_markup.py:124
 msgid "Discount"
 msgstr "Remise"
 
-#. Label of a Link field in DocType 'CloudPRNT Logs'
+#. Label of the doctype_link (Link) field in DocType 'CloudPRNT Logs'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_logs/cloudprnt_logs.json:21
 msgid "Doctype"
 msgstr "Doctype"
 
-#. Label of a Dynamic Link field in DocType 'CloudPRNT Logs'
+#. Label of the document_link (Dynamic Link) field in DocType 'CloudPRNT Logs'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_logs/cloudprnt_logs.json:27
 msgid "Document"
 msgstr "Document"
@@ -343,7 +350,7 @@ msgstr "Document"
 msgid "Done"
 msgstr ""
 
-#. Label of a Select field in DocType 'Cash Drawer Opening'
+#. Label of the drawer (Select) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:82
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:229
 msgid "Drawer"
@@ -361,12 +368,12 @@ msgstr "Tiroir 1"
 msgid "Drawer 2"
 msgstr "Tiroir 2"
 
-#. Label of a Check field in DocType 'CloudPRNT Print Queue'
+#. Label of the drawer_sent (Check) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:125
 msgid "Drawer Pulse Sent"
 msgstr "Impulsion d'ouverture envoyée"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the drawers (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:113
 msgid "Drawers"
 msgstr "Tiroirs"
@@ -385,7 +392,7 @@ msgstr "Chaque ouverture d'un tiroir-caisse relié à une imprimante CloudPRNT 
 msgid "Expired"
 msgstr ""
 
-#. Label of a Datetime field in DocType 'CloudPRNT Print Queue'
+#. Label of the expires_at (Datetime) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:170
 msgid "Expires At"
 msgstr "Expire le"
@@ -400,12 +407,12 @@ msgstr ""
 msgid "Fetched"
 msgstr "Récupéré"
 
-#. Label of a Datetime field in DocType 'CloudPRNT Print Queue'
+#. Label of the fetched_at (Datetime) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:158
 msgid "Fetched At"
 msgstr "Reçue le"
 
-#. Label of a Int field in DocType 'CloudPRNT Print Queue'
+#. Label of the attempts (Int) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:142
 msgid "Fetches"
 msgstr "Récupérations"
@@ -416,7 +423,7 @@ msgstr "Récupérations"
 msgid "Filled in by the printer the first time it signs in"
 msgstr "Renseignée par l'imprimante lors de sa première connexion"
 
-#. Label of a Data field in DocType 'CloudPRNT Settings'
+#. Label of the footer_logo_url (Data) field in DocType 'CloudPRNT Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:79
 msgid "Footer Logo URL"
 msgstr "URL du logo de pied de page"
@@ -425,12 +432,12 @@ msgstr "URL du logo de pied de page"
 msgid "For example: Till 1"
 msgstr "Par exemple : Caisse 1"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the media_type (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:136
 msgid "Format Fetched"
 msgstr "Format récupéré"
 
-#. Label of a Small Text field in DocType 'CloudPRNT Printers'
+#. Label of the media_types (Small Text) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:204
 msgid "Formats It Prints"
 msgstr "Formats imprimés"
@@ -438,6 +445,13 @@ msgstr "Formats imprimés"
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:140
 msgid "From a computer on the same network as the printer, run this command. It finds the printer, asks for its administrator password and configures it:"
 msgstr "Depuis un ordinateur du même réseau que l'imprimante, exécutez cette commande. Elle trouve l'imprimante, demande son mot de passe administrateur et la configure :"
+
+#: cloudprnt/receipt_markup.py:146
+#: cloudprnt/tests/test_provisional_ticket.py:272
+#: cloudprnt/tests/test_provisional_ticket.py:651
+#: cloudprnt/tests/test_receipt_markup.py:124
+msgid "Gift Card"
+msgstr ""
 
 #: cloudprnt/receipt_markup.py:75
 msgid "Gift card with a value of"
@@ -452,16 +466,16 @@ msgstr "Rendre la monnaie"
 msgid "Give the printer a label"
 msgstr "Donnez un nom à l'imprimante"
 
-#: cloudprnt/receipt_markup.py:86 cloudprnt/tests/test_receipt_markup.py:166
+#: cloudprnt/receipt_markup.py:86 cloudprnt/tests/test_receipt_markup.py:183
 msgid "Grand Total"
 msgstr "Total général"
 
-#. Label of a Data field in DocType 'CloudPRNT Settings'
+#. Label of the header_logo_url (Data) field in DocType 'CloudPRNT Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:70
 msgid "Header Logo URL"
 msgstr "URL du logo d'en-tête"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the ip_address (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:214
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:201
 msgid "IP Address"
@@ -471,8 +485,9 @@ msgstr "Adresse IP"
 msgid "Image link"
 msgstr "Lien de l'image"
 
-#. Label of a Section Break field in DocType 'CloudPRNT Settings'
-#. Label of a Check field in DocType 'CloudPRNT Settings'
+#. Label of the section_instant (Section Break) field in DocType 'CloudPRNT
+#. Settings'
+#. Label of the instant_printing (Check) field in DocType 'CloudPRNT Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:30
 msgid "Instant Printing"
 msgstr "Impression instantanée"
@@ -482,7 +497,7 @@ msgstr "Impression instantanée"
 msgid "Invalid MAC address: {0}"
 msgstr "Adresse MAC invalide : {0}"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the invoice_name (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:73
 #: cloudprnt/receipt_markup.py:44
 msgid "Invoice"
@@ -492,7 +507,7 @@ msgstr "Facture"
 msgid "Issue new credentials"
 msgstr "Générer de nouveaux identifiants"
 
-#. Label of a Select field in DocType 'CloudPRNT Printers'
+#. Label of the second_drawer_no (Select) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:104
 msgid "Its Drawer"
 msgstr "Son tiroir"
@@ -503,27 +518,29 @@ msgstr "Son tiroir"
 msgid "Its account on the broker of instant printing"
 msgstr "Son compte sur le broker de l'impression instantanée"
 
-#. Label of a Section Break field in DocType 'CloudPRNT Print Queue'
+#. Label of the section_break_2 (Section Break) field in DocType 'CloudPRNT
+#. Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:177
 msgid "Job"
 msgstr "Tâche"
 
-#. Label of a Long Text field in DocType 'CloudPRNT Print Queue'
+#. Label of the job_data (Long Text) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:191
 msgid "Job Data"
 msgstr "Données de la tâche"
 
-#. Label of a Select field in DocType 'CloudPRNT Print Queue'
+#. Label of the job_format (Select) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:183
 msgid "Job Format"
 msgstr "Format de la tâche"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the job_token (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:38
 msgid "Job Token"
 msgstr "Jeton de tâche"
 
-#. Label of a Small Text field in DocType 'CloudPRNT Print Queue'
+#. Label of the kitchen_rows (Small Text) field in DocType 'CloudPRNT Print
+#. Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:80
 msgid "Kitchen Lines"
 msgstr "Lignes de cuisine"
@@ -532,24 +549,24 @@ msgstr "Lignes de cuisine"
 msgid "Kitchen ticket sent"
 msgstr "Ticket cuisine envoyé"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the label (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:57
 msgid "Label"
 msgstr "Libellé"
 
-#. Label of a Datetime field in DocType 'CloudPRNT Printers'
+#. Label of the last_seen (Datetime) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:139
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:202
 msgid "Last Seen"
 msgstr "Dernière activité"
 
-#: cloudprnt/provisional_ticket.py:609
+#: cloudprnt/provisional_ticket.py:615
 #: cloudprnt/tests/test_provisional_ticket.py:216
-#: cloudprnt/tests/test_provisional_ticket.py:712
+#: cloudprnt/tests/test_provisional_ticket.py:725
 msgid "Left to pay"
 msgstr "Reste à payer"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the mac_address (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:65
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:201
 msgid "MAC Address"
@@ -565,38 +582,39 @@ msgstr "Plats"
 msgid "Markup"
 msgstr ""
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the mechanical_error (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:294
 msgid "Mechanical Error"
 msgstr "Erreur mécanique"
 
-#. Label of a Small Text field in DocType 'CloudPRNT Print Queue'
+#. Label of the media_types (Small Text) field in DocType 'CloudPRNT Print
+#. Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:197
 msgid "Media Types"
 msgstr "Types de support"
 
-#: cloudprnt/receipt_markup.py:317
+#: cloudprnt/receipt_markup.py:340
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:80
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:87
 msgid "Menu"
 msgstr ""
 
-#. Label of a Link field in DocType 'CloudPRNT Printers'
+#. Label of the second_drawer_mode (Link) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:97
 msgid "Mode of Payment of the Second Drawer"
 msgstr "Mode de paiement du deuxième tiroir"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the client_type (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:180
 msgid "Model"
 msgstr ""
 
-#: cloudprnt/provisional_ticket.py:599 cloudprnt/receipt_markup.py:82
+#: cloudprnt/provisional_ticket.py:605 cloudprnt/receipt_markup.py:82
 #: cloudprnt/tests/test_provisional_ticket.py:199
 #: cloudprnt/tests/test_provisional_ticket.py:266
-#: cloudprnt/tests/test_provisional_ticket.py:671
+#: cloudprnt/tests/test_provisional_ticket.py:684
 #: cloudprnt/tests/test_receipt_markup.py:96
-#: cloudprnt/tests/test_receipt_markup.py:122
+#: cloudprnt/tests/test_receipt_markup.py:139
 msgid "Net Total"
 msgstr "Total net"
 
@@ -619,7 +637,7 @@ msgstr "Aucune imprimante CloudPRNT n'est définie pour cette caisse"
 msgid "No CloudPRNT printer prints for the station {0}"
 msgstr "Aucune imprimante CloudPRNT n'imprime pour le poste {0}"
 
-#: cloudprnt/provisional_ticket.py:146 cloudprnt/report_ticket.py:72
+#: cloudprnt/provisional_ticket.py:148 cloudprnt/report_ticket.py:72
 #, python-brace-format
 msgid "No CloudPRNT printer prints the receipts of the till {0}"
 msgstr "Aucune imprimante CloudPRNT n'imprime les tickets de la caisse {0}"
@@ -647,7 +665,7 @@ msgstr "Non ouvert"
 
 #: cloudprnt/api.py:34 cloudprnt/api.py:55 cloudprnt/guards.py:15
 #: cloudprnt/guards.py:25 cloudprnt/kitchen_ticket.py:96
-#: cloudprnt/provisional_ticket.py:365
+#: cloudprnt/provisional_ticket.py:370
 msgid "Not permitted"
 msgstr ""
 
@@ -661,7 +679,7 @@ msgstr "Si l'imprimante ne la prend pas à temps (éteinte ou hors ligne), la t�
 msgid "Not printed in time"
 msgstr "Pas imprimée à temps"
 
-#. Label of a Small Text field in DocType 'Cash Drawer Opening'
+#. Label of the note (Small Text) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:76
 msgid "Note"
 msgstr "Remarque"
@@ -674,10 +692,10 @@ msgstr "Rien à envoyer en cuisine pour cette commande"
 msgid "N°"
 msgstr "N°"
 
-#: cloudprnt/provisional_ticket.py:583 cloudprnt/provisional_ticket.py:592
+#: cloudprnt/provisional_ticket.py:588 cloudprnt/provisional_ticket.py:597
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:93
 #: cloudprnt/tests/test_provisional_ticket.py:211
-#: cloudprnt/tests/test_provisional_ticket.py:705
+#: cloudprnt/tests/test_provisional_ticket.py:718
 msgctxt "Given for free"
 msgid "Offered"
 msgstr "Offert"
@@ -686,12 +704,12 @@ msgstr "Offert"
 msgid "Offline"
 msgstr ""
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the online (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:123
 msgid "Online"
 msgstr "En ligne"
 
-#: cloudprnt/provisional_ticket.py:230
+#: cloudprnt/provisional_ticket.py:233
 msgid "Only a table or takeaway order has a provisional ticket"
 msgstr "Seule une commande de table ou à emporter a un ticket provisoire"
 
@@ -709,8 +727,8 @@ msgstr ""
 msgid "Open a till session first"
 msgstr "Ouvrez d'abord une session de caisse"
 
-#. Label of a Select field in DocType 'CloudPRNT Print Queue'
-#. Label of a Select field in DocType 'CloudPRNT Printers'
+#. Label of the open_drawer (Select) field in DocType 'CloudPRNT Print Queue'
+#. Label of the open_drawer (Select) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:106
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:89
 msgid "Open the Cash Drawer"
@@ -726,7 +744,7 @@ msgstr "Ouvrir le tiroir-caisse"
 msgid "Opened"
 msgstr ""
 
-#. Label of a Datetime field in DocType 'Cash Drawer Opening'
+#. Label of the opened_at (Datetime) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:31
 msgid "Opened At"
 msgstr "Ouvert à"
@@ -749,13 +767,13 @@ msgstr "Ou ouvrez la page web de l'imprimante (son adresse IP dans un navigateur
 msgid "Other"
 msgstr ""
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the over_temperature (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:300
 msgid "Over Temperature"
 msgstr "Surchauffe"
 
-#. Label of a Link field in DocType 'Cash Drawer Opening'
-#. Label of a Link field in DocType 'CloudPRNT Printers'
+#. Label of the pos_profile (Link) field in DocType 'Cash Drawer Opening'
+#. Label of the pos_profile (Link) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:39
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:73
 msgid "POS Profile"
@@ -766,22 +784,22 @@ msgstr ""
 msgid "POSNext Manager"
 msgstr "Gestionnaire POSNext"
 
-#: cloudprnt/provisional_ticket.py:565
+#: cloudprnt/provisional_ticket.py:570
 #: cloudprnt/tests/test_provisional_ticket.py:185
 msgid "PROVISIONAL TICKET"
 msgstr "TICKET PROVISOIRE"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the paper_empty (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:270
 msgid "Paper Empty"
 msgstr "Papier épuisé"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the paper_low (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:264
 msgid "Paper Low"
 msgstr "Niveau de papier bas"
 
-#. Label of a Int field in DocType 'CloudPRNT Printers'
+#. Label of the paper_width (Int) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:192
 msgid "Paper Width (mm)"
 msgstr "Largeur du papier (mm)"
@@ -803,17 +821,19 @@ msgstr ""
 msgid "Pending"
 msgstr "En attente"
 
-#. Label of a Int field in DocType 'CloudPRNT Printers'
+#. Label of the poll_interval (Int) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:220
 msgid "Poll Interval (s)"
 msgstr "Intervalle d'interrogation (s)"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the preparation_station (Data) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:113
 msgid "Preparation Stations"
 msgstr "Stations de préparation"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the presenter_paper_jam (Check) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:306
 msgid "Presenter Paper Jam"
 msgstr "Bourrage papier (présentateur)"
@@ -823,12 +843,12 @@ msgstr "Bourrage papier (présentateur)"
 msgid "Print"
 msgstr ""
 
-#. Label of a Data field in DocType 'Cash Drawer Opening'
+#. Label of the print_job (Data) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:137
 msgid "Print Job"
 msgstr "Tâche d'impression"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the auto_print (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:82
 msgid "Print Receipts Automatically"
 msgstr "Imprimer les tickets automatiquement"
@@ -847,7 +867,7 @@ msgstr "Test d'impression"
 msgid "Print the receipt of every sale of this till when it is submitted"
 msgstr "Imprimer le ticket de chaque vente de cette caisse dès sa validation"
 
-#. Label of a Int field in DocType 'CloudPRNT Printers'
+#. Label of the print_dots (Int) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:198
 msgid "Printable Width (dots)"
 msgstr "Largeur imprimable (points)"
@@ -857,7 +877,7 @@ msgstr "Largeur imprimable (points)"
 msgid "Printed"
 msgstr "Imprimé"
 
-#. Label of a Datetime field in DocType 'CloudPRNT Print Queue'
+#. Label of the printed_at (Datetime) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:164
 msgid "Printed At"
 msgstr "Imprimée le"
@@ -866,8 +886,9 @@ msgstr "Imprimée le"
 msgid "Printed too late: the drawer stayed shut"
 msgstr "Imprimé trop tard : le tiroir est resté fermé"
 
-#. Label of a Section Break field in DocType 'Cash Drawer Opening'
-#. Label of a Data field in DocType 'Cash Drawer Opening'
+#. Label of the section_result (Section Break) field in DocType 'Cash Drawer
+#. Opening'
+#. Label of the printer (Data) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:106
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:77
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:201
@@ -875,7 +896,7 @@ msgstr "Imprimé trop tard : le tiroir est resté fermé"
 msgid "Printer"
 msgstr ""
 
-#. Label of a Link field in DocType 'CloudPRNT Printers'
+#. Label of the device_user (Link) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:145
 msgid "Printer Account"
 msgstr "Compte de l'imprimante"
@@ -886,17 +907,17 @@ msgstr "Compte de l'imprimante"
 msgid "Printer Commands"
 msgstr "Commandes d'impression"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the printer_mac (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:98
 msgid "Printer MAC"
 msgstr "Adresse MAC de l'imprimante"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the result_code (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:148
 msgid "Printer Result"
 msgstr "Résultat de l'imprimante"
 
-#. Label of a Data field in DocType 'CloudPRNT Print Queue'
+#. Label of the printer (Data) field in DocType 'CloudPRNT Print Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:91
 msgid "Printer Row"
 msgstr "Ligne de l'imprimante"
@@ -914,7 +935,7 @@ msgstr "Erreur de l'imprimante"
 msgid "Printer label"
 msgstr "Nom de l'imprimante"
 
-#. Label of a Table field in DocType 'CloudPRNT Settings'
+#. Label of the printers (Table) field in DocType 'CloudPRNT Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.js:16
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:24
 msgid "Printers"
@@ -930,7 +951,8 @@ msgstr "Chaque imprimante est configurée avec ses propres identifiants : utili
 msgid "Printers that can (Star mC-Print3 CI/CBI, TSP100IV) are told the moment a job is queued, through the hosting platform's broker, instead of asking the site every few seconds. Takes effect when a printer restarts or within an hour. Other printers keep asking as before."
 msgstr "Les imprimantes qui le permettent (Star mC-Print3 CI/CBI, TSP100IV) sont averties dès qu'un travail est mis en file, par le broker de la plateforme d'hébergement, au lieu d'interroger le site toutes les quelques secondes. Le changement prend effet au redémarrage d'une imprimante ou dans l'heure. Les autres imprimantes continuent d'interroger le site comme avant."
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the printing_in_progress (Check) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:232
 msgid "Printing In Progress"
 msgstr "Impression en cours"
@@ -939,7 +961,7 @@ msgstr "Impression en cours"
 msgid "Problem"
 msgstr ""
 
-#: cloudprnt/provisional_ticket.py:170
+#: cloudprnt/provisional_ticket.py:173
 #, python-brace-format
 msgid "Provisional ticket sent to {0}"
 msgstr "Ticket provisoire envoyé à {0}"
@@ -949,12 +971,13 @@ msgstr "Ticket provisoire envoyé à {0}"
 msgid "Ready"
 msgstr ""
 
-#. Label of a Select field in DocType 'Cash Drawer Opening'
+#. Label of the reason (Select) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:67
 msgid "Reason"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'CloudPRNT Settings'
+#. Label of the logo_section (Section Break) field in DocType 'CloudPRNT
+#. Settings'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.json:65
 msgid "Receipt Logos"
 msgstr "Logos des tickets"
@@ -969,29 +992,33 @@ msgstr "Ticket {0} envoyé à {1}"
 msgid "Receipts are printed for {0} only"
 msgstr "Les tickets ne sont imprimés que pour {0}"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the receive_buffer_overflow (Check) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:312
 msgid "Receive Buffer Overflow"
 msgstr "Débordement du tampon de réception"
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the recoverable (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:330
 msgid "Recoverable"
 msgstr "Récupérable"
 
-#. Label of a Dynamic Link field in DocType 'CloudPRNT Print Queue'
+#. Label of the reference_name (Dynamic Link) field in DocType 'CloudPRNT Print
+#. Queue'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:65
 msgid "Reference"
 msgstr ""
 
-#. Label of a Link field in DocType 'Cash Drawer Opening'
-#. Label of a Link field in DocType 'CloudPRNT Print Queue'
+#. Label of the reference_doctype (Link) field in DocType 'Cash Drawer Opening'
+#. Label of the reference_doctype (Link) field in DocType 'CloudPRNT Print
+#. Queue'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:92
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:58
 msgid "Reference Type"
 msgstr ""
 
-#. Label of a Section Break field in DocType 'CloudPRNT Printers'
+#. Label of the section_reported (Section Break) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:174
 msgid "Reported by the Printer"
 msgstr "Signalé par l'imprimante"
@@ -1001,16 +1028,16 @@ msgstr "Signalé par l'imprimante"
 msgid "Restaurant Manager"
 msgstr "Gestionnaire de restaurant"
 
-#: cloudprnt/provisional_ticket.py:384
+#: cloudprnt/provisional_ticket.py:389
 msgid "Restaurant Table"
 msgstr "Table de restaurant"
 
-#. Label of a Select field in DocType 'Cash Drawer Opening'
+#. Label of the result (Select) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:111
 msgid "Result"
 msgstr ""
 
-#. Label of a Data field in DocType 'Cash Drawer Opening'
+#. Label of the result_detail (Data) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:121
 msgid "Result Detail"
 msgstr "Détail du résultat"
@@ -1019,9 +1046,9 @@ msgstr "Détail du résultat"
 msgid "Rounded Total"
 msgstr "Total arrondi"
 
-#: cloudprnt/provisional_ticket.py:605
+#: cloudprnt/provisional_ticket.py:611
 #: cloudprnt/tests/test_provisional_ticket.py:201
-#: cloudprnt/tests/test_provisional_ticket.py:614
+#: cloudprnt/tests/test_provisional_ticket.py:620
 msgid "Rounding Adjustment"
 msgstr ""
 
@@ -1041,14 +1068,15 @@ msgid "Rows {0} and {1} have the same MAC address"
 msgstr "Les lignes {0} et {1} ont la même adresse MAC"
 
 #. Option for the 'Reason' (Select) field in DocType 'Cash Drawer Opening'
-#. Label of a Dynamic Link field in DocType 'Cash Drawer Opening'
+#. Label of the reference_name (Dynamic Link) field in DocType 'Cash Drawer
+#. Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:68
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:99
 msgid "Sale"
 msgstr "Vente"
 
-#: cloudprnt/kitchen_ticket.py:83 cloudprnt/provisional_ticket.py:428
-#: cloudprnt/provisional_ticket.py:434
+#: cloudprnt/kitchen_ticket.py:83 cloudprnt/provisional_ticket.py:433
+#: cloudprnt/provisional_ticket.py:439
 msgid "Sales Invoice"
 msgstr ""
 
@@ -1087,19 +1115,20 @@ msgstr "URL du serveur"
 msgid "Starters"
 msgstr "Entrées"
 
-#. Label of a Select field in DocType 'CloudPRNT Print Queue'
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the status (Select) field in DocType 'CloudPRNT Print Queue'
+#. Label of the status (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_print_queue/cloudprnt_print_queue.json:46
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:131
 msgid "Status"
 msgstr "Statut"
 
-#. Label of a Data field in DocType 'CloudPRNT Printers'
+#. Label of the status_code (Data) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:226
 msgid "Status Code"
 msgstr "Code de statut"
 
-#. Label of a Section Break field in DocType 'CloudPRNT Printers'
+#. Label of the section_status (Section Break) field in DocType 'CloudPRNT
+#. Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:238
 msgid "Status Detail"
 msgstr "Détail de l'état"
@@ -1115,7 +1144,7 @@ msgstr "Détail de l'état"
 msgid "System Manager"
 msgstr "System Manager"
 
-#: cloudprnt/provisional_ticket.py:613
+#: cloudprnt/provisional_ticket.py:619
 #: cloudprnt/tests/test_provisional_ticket.py:203
 msgid "THIS IS NOT A RECEIPT"
 msgstr "CECI N'EST PAS UN TICKET DE CAISSE"
@@ -1123,8 +1152,8 @@ msgstr "CECI N'EST PAS UN TICKET DE CAISSE"
 #: cloudprnt/kitchen_ticket.py:641
 #: cloudprnt/tests/test_provisional_ticket.py:248
 #: cloudprnt/tests/test_provisional_ticket.py:259
-#: cloudprnt/tests/test_provisional_ticket.py:1183
-#: cloudprnt/tests/test_provisional_ticket.py:1224
+#: cloudprnt/tests/test_provisional_ticket.py:1196
+#: cloudprnt/tests/test_provisional_ticket.py:1237
 msgid "Takeaway"
 msgstr "À emporter"
 
@@ -1156,12 +1185,12 @@ msgstr "Le lien de l'image doit commencer par http:// ou https://"
 msgid "The job was queued again"
 msgstr "La tâche a été remise en file d'attente"
 
-#: cloudprnt/provisional_ticket.py:303
+#: cloudprnt/provisional_ticket.py:308
 #, python-brace-format
 msgid "The order to print holds a value that is not valid ({0})"
 msgstr "La commande à imprimer contient une valeur non valide ({0})"
 
-#: cloudprnt/provisional_ticket.py:223
+#: cloudprnt/provisional_ticket.py:226
 msgid "The order to print is not readable"
 msgstr "La commande à imprimer est illisible"
 
@@ -1189,7 +1218,7 @@ msgstr "L'imprimante cesse d'imprimer tant qu'elle n'est pas configurée avec le
 msgid "The stations whose kitchen tickets this printer prints, separated by commas (in the POS restaurant: Kitchen, Bar…)"
 msgstr "Les stations dont cette imprimante imprime les tickets de cuisine, séparées par des virgules (dans le restaurant du POS : Cuisine, Bar…)"
 
-#: cloudprnt/provisional_ticket.py:317
+#: cloudprnt/provisional_ticket.py:322
 msgid "The till of this order is not known"
 msgstr "La caisse de cette commande est inconnue"
 
@@ -1207,7 +1236,7 @@ msgstr "Ticket thermique"
 msgid "These printers poll this site without valid credentials. Add a printer, or issue its credentials again, then configure it with them."
 msgstr "Ces imprimantes interrogent ce site sans identifiants valables. Ajoutez une imprimante ou générez à nouveau ses identifiants, puis configurez-la avec ceux-ci."
 
-#: cloudprnt/provisional_ticket.py:226
+#: cloudprnt/provisional_ticket.py:229
 msgid "This order has no lines: there is nothing to print"
 msgstr "Cette commande ne contient aucune ligne : rien à imprimer"
 
@@ -1224,7 +1253,7 @@ msgstr "Cette imprimante est connectée à {0}"
 msgid "This printer takes plain text only: it cannot open a second drawer"
 msgstr "Cette imprimante n'imprime que du texte brut : elle ne peut pas ouvrir un deuxième tiroir"
 
-#: cloudprnt/provisional_ticket.py:394
+#: cloudprnt/provisional_ticket.py:399
 msgid "This till does not serve this table"
 msgstr "Cette caisse ne dessert pas cette table"
 
@@ -1232,7 +1261,7 @@ msgstr "Cette caisse ne dessert pas cette table"
 msgid "This till has no such cash drawer"
 msgstr "Cette caisse n'a pas ce tiroir-caisse"
 
-#. Label of a Data field in DocType 'Cash Drawer Opening'
+#. Label of the pos_opening_shift (Data) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:57
 msgid "Till Session"
 msgstr "Session de caisse"
@@ -1241,11 +1270,11 @@ msgstr "Session de caisse"
 msgid "To do"
 msgstr ""
 
-#: cloudprnt/provisional_ticket.py:188
+#: cloudprnt/provisional_ticket.py:191
 msgid "Too many tickets in a minute: wait a moment before printing another"
 msgstr "Trop de tickets en une minute : patientez un instant avant d'en imprimer un autre"
 
-#: cloudprnt/provisional_ticket.py:606
+#: cloudprnt/provisional_ticket.py:612
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:139
 #: cloudprnt/tests/test_provisional_ticket.py:202
 msgid "Total"
@@ -1271,7 +1300,7 @@ msgstr "Utilisée tant qu'une imprimante ne transmet pas la sienne"
 msgid "Used when a print names no printer and its till has none"
 msgstr "Utilisée lorsqu'une impression ne désigne aucune imprimante et que sa caisse n'en a pas"
 
-#. Label of a Link field in DocType 'Cash Drawer Opening'
+#. Label of the user (Link) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:48
 msgid "User"
 msgstr ""
@@ -1284,15 +1313,15 @@ msgstr ""
 msgid "VAT number"
 msgstr "Numéro de TVA"
 
-#: cloudprnt/receipt_markup.py:445
+#: cloudprnt/receipt_markup.py:468
 #: cloudprnt/tests/test_provisional_ticket.py:49
-#: cloudprnt/tests/test_provisional_ticket.py:688
+#: cloudprnt/tests/test_provisional_ticket.py:701
 #: cloudprnt/tests/test_receipt_markup.py:91
 #, python-brace-format
 msgid "VAT {0} %"
 msgstr ""
 
-#. Label of a Check field in DocType 'CloudPRNT Printers'
+#. Label of the voltage_error (Check) field in DocType 'CloudPRNT Printers'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_printers/cloudprnt_printers.json:324
 msgid "Voltage Error"
 msgstr "Erreur de tension"
@@ -1333,11 +1362,11 @@ msgstr "fin"
 msgid "start"
 msgstr "début"
 
-#: cloudprnt/tests/test_provisional_ticket.py:827
+#: cloudprnt/tests/test_provisional_ticket.py:840
 msgid "there is nothing to print"
 msgstr "il n'y a rien à imprimer"
 
-#: cloudprnt/provisional_ticket.py:438
+#: cloudprnt/provisional_ticket.py:443
 #, python-brace-format
 msgid "{0} is no longer an open order"
 msgstr "{0} n'est plus une commande ouverte"
@@ -1347,7 +1376,7 @@ msgstr "{0} n'est plus une commande ouverte"
 msgid "{0} is not a printer account"
 msgstr "{0} n'est pas un compte d'imprimante"
 
-#: cloudprnt/provisional_ticket.py:448
+#: cloudprnt/provisional_ticket.py:453
 #, python-brace-format
 msgid "{0} is not the order of this table"
 msgstr "{0} n'est pas la commande de cette table"
@@ -1363,9 +1392,9 @@ msgid "{0} people"
 msgstr ""
 
 #: cloudprnt/api.py:29 cloudprnt/drawer.py:91 cloudprnt/kitchen_ticket.py:83
-#: cloudprnt/provisional_ticket.py:199 cloudprnt/provisional_ticket.py:203
-#: cloudprnt/provisional_ticket.py:384 cloudprnt/provisional_ticket.py:428
-#: cloudprnt/provisional_ticket.py:434
+#: cloudprnt/provisional_ticket.py:202 cloudprnt/provisional_ticket.py:206
+#: cloudprnt/provisional_ticket.py:389 cloudprnt/provisional_ticket.py:433
+#: cloudprnt/provisional_ticket.py:439
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr ""
