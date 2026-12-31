@@ -209,7 +209,8 @@ def ticket_status(job):
 	return {
 		"status": row.status,
 		"printer_online": bool(cint(printer.online)),
-		"reason": row.result_code if row.status in ("Failed", "Expired") else "",
+		# The scheduler wrote it in its own language: said in the one of whoever asks
+		"reason": _(row.result_code or "") if row.status in ("Failed", "Expired") else "",
 	}
 
 

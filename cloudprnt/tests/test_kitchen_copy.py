@@ -361,6 +361,13 @@ class TestFollowingACopy(FrappeTestCase):
 		filters = read.call_args.args[1]
 		self.assertEqual(filters, {"job_token": "tok-1", "reference_doctype": "Sales Invoice", "reference_name": "ACC-SINV-1"})
 
+	def test_why_a_copy_did_not_print_is_said_in_the_language_of_the_till(self):
+		row = frappe._dict(status="Expired", printer="Kitchen printer", result_code="Not printed in time")
+		french = {"Not printed in time": "Pas imprimée à temps"}
+		with patch("cloudprnt.kitchen_ticket._", side_effect=lambda text: french.get(text, text)):
+			answer, _read = self.status(row, KITCHEN_PRINTER)
+		self.assertEqual(answer["reason"], "Pas imprimée à temps")
+
 	def test_a_failed_copy_says_why(self):
 		row = frappe._dict(status="Failed", printer="Kitchen printer", result_code="Paper empty")
 

@@ -788,6 +788,16 @@ class TestPrintingWritesNothingButTheJob(RealTill):
 			with self.subTest(job=job), self.assertRaises(frappe.DoesNotExistError):
 				ticket_status(job)
 
+	def test_why_it_did_not_print_is_said_in_the_language_of_the_till(self):
+		"""The scheduler writes the reason in its own language, English: a French till said « Non imprimé : Not printed in time »."""
+		answer = print_provisional_ticket(json.dumps(self.order([self.line(self.steak, 1, 38.5)])))
+		frappe.db.set_value(
+			jobs.DOCTYPE, {"job_token": answer["job_token"]}, {"status": "Expired", "result_code": "Not printed in time"}
+		)
+		french = {"Not printed in time": "Pas imprimée à temps"}
+		with patch("cloudprnt.provisional_ticket._", side_effect=lambda text: french.get(text, text)):
+			self.assertEqual(ticket_status(answer["job_token"])["reason"], "Pas imprimée à temps")
+
 
 class TestWhatIsRefused(RealTill):
 	def test_a_portal_account_is_refused_whatever_its_roles(self):
