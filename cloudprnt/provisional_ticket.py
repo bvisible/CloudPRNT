@@ -192,7 +192,7 @@ def _throttle():
 
 
 @frappe.whitelist()
-def ticket_status(job):
+def ticket_status(job: str | None):
 	"""Where the ticket `job` (its job token) stands, for the till that printed it: Pending, Fetched (the printer took
 	it), Printed, Failed or Expired, whether its printer is online, and why it did not print. Only the status of a job
 	of a printer of a till the caller works at."""

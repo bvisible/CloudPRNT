@@ -784,9 +784,12 @@ class TestPrintingWritesNothingButTheJob(RealTill):
 		self.assertEqual(ticket_status(answer["job_token"])["status"], "Pending")
 		frappe.db.set_value(jobs.DOCTYPE, {"job_token": answer["job_token"]}, {"status": "Failed", "result_code": "Paper out"})
 		self.assertEqual(ticket_status(answer["job_token"]), {"status": "Failed", "printer_online": True, "reason": "Paper out"})
-		for job in (None, "", {"job_token": answer["job_token"]}, "no-such-job"):
+		for job in (None, "", "no-such-job"):
 			with self.subTest(job=job), self.assertRaises(frappe.DoesNotExistError):
 				ticket_status(job)
+		# A JSON body is no filter: refused before anything is read
+		with self.assertRaises(frappe.exceptions.FrappeTypeError):
+			ticket_status({"job_token": answer["job_token"]})
 
 	def test_why_it_did_not_print_is_said_in_the_language_of_the_till(self):
 		"""The scheduler writes the reason in its own language, English: a French till said « Non imprimé : Not printed in time »."""
