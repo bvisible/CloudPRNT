@@ -89,7 +89,7 @@ class TestANewPrinterIsAskedForItsCredentials(FrappeTestCase):
 			credentials["user"], credentials["password"], "POST", body={"printerMAC": MAC, "statusCode": "200 OK"}
 		)
 		self.assertEqual(answer.status_code, 200)
-		self.assertEqual(user, f"printer-{credentials['printer']}@cloudprnt.invalid".lower())
+		self.assertEqual(user, f"printer-{credentials['printer']}@cloudprnt.localhost".lower())
 		self.assertEqual(get_printer(credentials["printer"]).mac_address, MAC)
 
 	def test_a_printer_nobody_knows_is_only_noted_when_no_row_waits_for_it(self):

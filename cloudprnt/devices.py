@@ -7,8 +7,8 @@ secret as the user name and password of its CloudPRNT settings, which a Star pri
 authentication. Frappe signs the request in as that account, and the protocol only answers a printer signed in
 as the account of its own row. The account counts for no user quota (Website User) and opens no desk.
 
-The account of a printer row is always the one its row's name gives, printer-<row>@cloudprnt.invalid, and this
-module never touches another: credentials are issued, renewed and withdrawn on that account only, whatever the
+The account of a printer row is always the one its row's name gives, printer-<row>@cloudprnt.localhost (at
+cloudprnt.invalid for a printer paired before Frappe 16), and this module never touches another: credentials are issued, renewed and withdrawn on that account only, whatever the
 row's device_user says, and only on a portal account. A row's device_user is written by the server alone
 (CloudPRNTSettings.validate drops what a save sends for it on a new row). Audit of 06.11.
 """
@@ -19,7 +19,10 @@ from frappe import _
 from cloudprnt.printers import PRINTER, SETTINGS, get_printer, update_printer
 
 ROLE = "CloudPRNT Device"
-DOMAIN = "cloudprnt.invalid"
+# An address nothing is delivered to. Not « .invalid », which it was until 31.12.2026: Frappe 16 refuses a new account
+# there (User.validate_email_domain), except while tests run, so that no printer could be added any more.
+DOMAIN = "cloudprnt.localhost"
+FORMER_DOMAIN = "cloudprnt.invalid"
 PROTOCOL_PATH = "/api/method/cloudprnt.protocol.serve"
 # The address a printer is given: nginx sends it to PROTOCOL_PATH (server_configs/nginx/cloudprnt.conf of the devops
 # tool) and serves cloudprnt-setting.json from the folder of this address, where an instant-printing printer asks for
@@ -39,13 +42,19 @@ def server_url():
 
 
 def account_of(printer_name):
-	"""The account printer row `printer_name` signs in with: the only account this module creates or changes."""
-	return f"printer-{printer_name}@{DOMAIN}".lower()
+	"""The account printer row `printer_name` signs in with: the only account this module creates or changes. A printer
+	paired when accounts were made at FORMER_DOMAIN keeps the one it has."""
+	account, former = _addresses(printer_name)
+	return former if frappe.db.exists("User", former) else account
+
+
+def _addresses(printer_name):
+	return tuple(f"printer-{printer_name}@{domain}".lower() for domain in (DOMAIN, FORMER_DOMAIN))
 
 
 def is_account_of(user, printer_name):
 	"""Whether `user` is the account of printer row `printer_name`."""
-	return bool(user) and bool(printer_name) and str(user).lower() == account_of(printer_name)
+	return bool(user) and bool(printer_name) and str(user).lower() in _addresses(printer_name)
 
 
 def issue_credentials(printer_name):

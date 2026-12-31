@@ -12,6 +12,7 @@ Administrator only prepares the scenery.
 import base64
 import json
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import frappe
 from frappe.auth import validate_auth
@@ -195,6 +196,35 @@ class TestPrinterPairing(FrappeTestCase):
 		)
 		self.assertEqual(response.status_code, 200)
 		self.assertIn(b"Receipt", response.get_data())
+
+	def test_every_frappe_takes_the_address_of_a_new_printers_account(self):
+		"""Frappe 16 refuses an account under « .invalid », except while tests run: every test was green and no printer could be
+		added (seen on 31.12.2026, pairing a real one)."""
+		with as_role("client_admin"):
+			row = cloudprnt_settings.pair_printer(label="_Test CloudPRNT address")["printer"]
+		self.rows.append(row)
+		user = frappe.get_doc("User", devices.account_of(row))
+		with patch.object(frappe, "in_test", False):
+			user.validate_email_domain(user.email)
+
+	def test_a_printer_paired_before_frappe_16_keeps_its_account(self):
+		row = self.stored_row("_Test CloudPRNT former")
+		former = f"printer-{row}@cloudprnt.invalid".lower()
+		with patch.object(devices, "DOMAIN", "cloudprnt.invalid"):
+			devices.issue_credentials(row)
+		self.assertEqual(get_printer(row).device_user, former)
+
+		with as_role("client_admin"):
+			renewed = cloudprnt_settings.pair_printer(printer=row)
+		self.assertEqual(get_printer(row).device_user, former, "its credentials are renewed, its account stays")
+		self.assertEqual(frappe.db.get_value("User", former, "api_key"), renewed["user"])
+		self.assertFalse(frappe.db.exists("User", f"printer-{row}@cloudprnt.localhost".lower()))
+
+		with as_role("client_admin"):
+			settings = frappe.get_doc(SETTINGS)
+			settings.set("printers", [r for r in settings.printers if r.name != row])
+			settings.save()
+		self.assertEqual(frappe.db.get_value("User", former, ["enabled", "api_key"]), (0, None), "a printer removed signs in no more")
 
 	def test_renewing_the_credentials_of_a_paired_printer_keeps_its_account(self):
 		with as_role("client_admin"):
