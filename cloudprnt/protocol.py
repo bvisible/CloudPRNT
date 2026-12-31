@@ -38,6 +38,8 @@ CAPABILITIES_EVERY_SECONDS = 24 * 3600
 ASK_AGAIN_SECONDS = 60
 #: A printer's last-seen time is written at most this often while nothing else about it changes.
 SEEN_EVERY_SECONDS = 60
+#: The only challenge a Star printer answers with its user name and password.
+BASIC_CHALLENGE = 'Basic realm="CloudPRNT"'
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST", "GET", "DELETE"])
@@ -391,9 +393,12 @@ def _text(message, status):
 
 
 def _challenge():
+	"""Ask the printer for its credentials: a Star sends them only to a Basic challenge.
+
+	Frappe 16 writes an OAuth (Bearer) challenge over the one of every 401 it answers, then what the request left in
+	`frappe.local.response_headers`: the challenge is left there too, so that it is the one the printer reads.
+	"""
+	frappe.local.response_headers["WWW-Authenticate"] = BASIC_CHALLENGE
 	return Response(
-		"Authentication required",
-		status=401,
-		mimetype="text/plain",
-		headers={"WWW-Authenticate": 'Basic realm="CloudPRNT"'},
+		"Authentication required", status=401, mimetype="text/plain", headers={"WWW-Authenticate": BASIC_CHALLENGE}
 	)

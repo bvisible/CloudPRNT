@@ -6,10 +6,13 @@ Requests are built as a printer sends them and handed to the one URL a printer i
 
 import json
 import unittest
+from unittest.mock import patch
 
 import frappe
+from frappe.app import process_response
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_to_date, now_datetime
+from werkzeug.datastructures import Headers
 from werkzeug.test import EnvironBuilder
 from werkzeug.wrappers import Request
 
@@ -123,6 +126,17 @@ class TestProtocol(FrappeTestCase):
 		response = printer_request("GET", "Guest", query={"mac": MAC, "type": "text/vnd.star.markup"})
 		self.assertEqual(response.status_code, 401)
 		self.assertNotIn(b"secret", response.get_data())
+
+	def test_the_challenge_still_asks_for_a_password_once_frappe_has_finished_the_answer(self):
+		"""Frappe 16 writes its own OAuth challenge over the one of every 401 (frappe.app.process_response). A Star printer
+		only knows Basic: it stopped signing in, and nothing came out of it any more, the day its site went to Frappe 16."""
+		self.bind()
+		frappe.local.response_headers = Headers()
+		response = printer_request("POST", "Guest", body={"printerMAC": MAC, "statusCode": "200 OK"})
+		with patch("frappe.app.is_oauth_metadata_enabled", return_value=True):
+			process_response(response)
+		self.assertEqual(response.status_code, 401)
+		self.assertEqual(response.headers.getlist("WWW-Authenticate"), ['Basic realm="CloudPRNT"'])
 
 	def test_another_printers_account_gets_none_of_its_jobs(self):
 		self.bind()
