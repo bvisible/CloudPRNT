@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  CloudPRNT\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:11+0000\n"
+"POT-Creation-Date: 2027-01-01 10:32+0000\n"
 "PO-Revision-Date: 2024-12-20 12:00+0000\n"
 "Last-Translator: \n"
 "Language: fr\n"
@@ -65,7 +65,7 @@ msgstr "Ajouter une imprimante"
 msgid "Add a printer first."
 msgstr "Ajoutez d'abord une imprimante."
 
-#: cloudprnt/kitchen_ticket.py:440
+#: cloudprnt/kitchen_ticket.py:441
 msgid "Addition"
 msgstr "Ajout"
 
@@ -75,11 +75,11 @@ msgstr "Ajout"
 msgid "Admin"
 msgstr "Administrateur"
 
-#: cloudprnt/provisional_ticket.py:614
+#: cloudprnt/provisional_ticket.py:615
 #: cloudprnt/tests/test_provisional_ticket.py:215
 #: cloudprnt/tests/test_provisional_ticket.py:217
 #: cloudprnt/tests/test_provisional_ticket.py:724
-#: cloudprnt/tests/test_provisional_ticket.py:942
+#: cloudprnt/tests/test_provisional_ticket.py:955
 msgid "Already paid"
 msgstr "Déjà payé"
 
@@ -89,7 +89,7 @@ msgstr "Déjà payé"
 msgid "Always"
 msgstr "Toujours"
 
-#: cloudprnt/provisional_ticket.py:231
+#: cloudprnt/provisional_ticket.py:232
 #, python-brace-format
 msgid "An order of more than {0} lines cannot be printed"
 msgstr "Une commande de plus de {0} lignes ne peut pas être imprimée"
@@ -104,7 +104,7 @@ msgstr "Lors d'une vente sur cette caisse, une fois, avec ou sans ticket"
 msgid "Batch No"
 msgstr "N° de lot"
 
-#: cloudprnt/kitchen_ticket.py:443
+#: cloudprnt/kitchen_ticket.py:444
 #, python-brace-format
 msgid "Beeper {0}"
 msgstr "Bipeur {0}"
@@ -235,7 +235,7 @@ msgstr "Version CloudPRNT"
 msgid "CloudPRNT print test"
 msgstr "Test d'impression CloudPRNT"
 
-#: cloudprnt/devices.py:57 cloudprnt/printers.py:108 cloudprnt/till.py:110
+#: cloudprnt/devices.py:66 cloudprnt/printers.py:108 cloudprnt/till.py:110
 #, python-brace-format
 msgid "CloudPRNT printer {0} not found"
 msgstr "Imprimante CloudPRNT {0} introuvable"
@@ -258,7 +258,7 @@ msgstr "Configurer l'imprimante"
 msgid "Cover Open"
 msgstr "Couvercle ouvert"
 
-#: cloudprnt/protocol.py:338 cloudprnt/tests/test_protocol.py:198
+#: cloudprnt/protocol.py:340 cloudprnt/tests/test_protocol.py:212
 msgid "Cover open"
 msgstr "Capot ouvert"
 
@@ -282,7 +282,7 @@ msgstr "Erreur du massicot"
 #. Label of the datetime (Datetime) field in DocType 'CloudPRNT Logs'
 #: cloudprnt/cloudprnt/doctype/cloudprnt_logs/cloudprnt_logs.json:16
 #: cloudprnt/cloudprnt/doctype/cloudprnt_settings/cloudprnt_settings.py:139
-#: cloudprnt/provisional_ticket.py:575 cloudprnt/receipt_markup.py:46
+#: cloudprnt/provisional_ticket.py:576 cloudprnt/receipt_markup.py:46
 #: cloudprnt/tests/test_provisional_ticket.py:188
 msgid "Date"
 msgstr "Date"
@@ -316,7 +316,7 @@ msgstr ""
 msgid "Desk User"
 msgstr "Utilisateur Desk"
 
-#: cloudprnt/kitchen_ticket.py:554
+#: cloudprnt/kitchen_ticket.py:555
 msgid "Desserts"
 msgstr ""
 
@@ -378,7 +378,7 @@ msgstr "Impulsion d'ouverture envoyée"
 msgid "Drawers"
 msgstr "Tiroirs"
 
-#: cloudprnt/kitchen_ticket.py:551
+#: cloudprnt/kitchen_ticket.py:552
 msgid "Drinks"
 msgstr "Boissons"
 
@@ -560,7 +560,7 @@ msgstr "Libellé"
 msgid "Last Seen"
 msgstr "Dernière activité"
 
-#: cloudprnt/provisional_ticket.py:615
+#: cloudprnt/provisional_ticket.py:616
 #: cloudprnt/tests/test_provisional_ticket.py:216
 #: cloudprnt/tests/test_provisional_ticket.py:725
 msgid "Left to pay"
@@ -572,7 +572,7 @@ msgstr "Reste à payer"
 msgid "MAC Address"
 msgstr "Adresse MAC"
 
-#: cloudprnt/kitchen_ticket.py:553
+#: cloudprnt/kitchen_ticket.py:554
 msgid "Mains"
 msgstr "Plats"
 
@@ -609,7 +609,7 @@ msgstr "Mode de paiement du deuxième tiroir"
 msgid "Model"
 msgstr ""
 
-#: cloudprnt/provisional_ticket.py:605 cloudprnt/receipt_markup.py:82
+#: cloudprnt/provisional_ticket.py:606 cloudprnt/receipt_markup.py:82
 #: cloudprnt/tests/test_provisional_ticket.py:199
 #: cloudprnt/tests/test_provisional_ticket.py:266
 #: cloudprnt/tests/test_provisional_ticket.py:684
@@ -665,7 +665,7 @@ msgstr "Non ouvert"
 
 #: cloudprnt/api.py:34 cloudprnt/api.py:55 cloudprnt/guards.py:15
 #: cloudprnt/guards.py:25 cloudprnt/kitchen_ticket.py:96
-#: cloudprnt/provisional_ticket.py:370
+#: cloudprnt/provisional_ticket.py:371
 msgid "Not permitted"
 msgstr ""
 
@@ -692,7 +692,7 @@ msgstr "Rien à envoyer en cuisine pour cette commande"
 msgid "N°"
 msgstr "N°"
 
-#: cloudprnt/provisional_ticket.py:588 cloudprnt/provisional_ticket.py:597
+#: cloudprnt/provisional_ticket.py:589 cloudprnt/provisional_ticket.py:598
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:93
 #: cloudprnt/tests/test_provisional_ticket.py:211
 #: cloudprnt/tests/test_provisional_ticket.py:718
@@ -700,7 +700,7 @@ msgctxt "Given for free"
 msgid "Offered"
 msgstr "Offert"
 
-#: cloudprnt/printers.py:162 cloudprnt/protocol.py:344
+#: cloudprnt/printers.py:162 cloudprnt/protocol.py:346
 msgid "Offline"
 msgstr ""
 
@@ -709,7 +709,7 @@ msgstr ""
 msgid "Online"
 msgstr "En ligne"
 
-#: cloudprnt/provisional_ticket.py:233
+#: cloudprnt/provisional_ticket.py:234
 msgid "Only a table or takeaway order has a provisional ticket"
 msgstr "Seule une commande de table ou à emporter a un ticket provisoire"
 
@@ -763,7 +763,7 @@ msgstr "Ou ouvrez la page web de l'imprimante (son adresse IP dans un navigateur
 
 #. Option for the 'Reason' (Select) field in DocType 'Cash Drawer Opening'
 #: cloudprnt/cloudprnt/doctype/cash_drawer_opening/cash_drawer_opening.json:68
-#: cloudprnt/kitchen_ticket.py:555
+#: cloudprnt/kitchen_ticket.py:556
 msgid "Other"
 msgstr ""
 
@@ -784,7 +784,7 @@ msgstr ""
 msgid "POSNext Manager"
 msgstr "Gestionnaire POSNext"
 
-#: cloudprnt/provisional_ticket.py:570
+#: cloudprnt/provisional_ticket.py:571
 #: cloudprnt/tests/test_provisional_ticket.py:185
 msgid "PROVISIONAL TICKET"
 msgstr "TICKET PROVISOIRE"
@@ -804,11 +804,11 @@ msgstr "Niveau de papier bas"
 msgid "Paper Width (mm)"
 msgstr "Largeur du papier (mm)"
 
-#: cloudprnt/protocol.py:340 cloudprnt/tests/test_protocol.py:201
+#: cloudprnt/protocol.py:342 cloudprnt/tests/test_protocol.py:215
 msgid "Paper empty"
 msgstr "Plus de papier"
 
-#: cloudprnt/protocol.py:346
+#: cloudprnt/protocol.py:348
 msgid "Paper low"
 msgstr "Papier bientôt épuisé"
 
@@ -927,7 +927,7 @@ msgstr "Ligne de l'imprimante"
 msgid "Printer credentials"
 msgstr "Identifiants de l'imprimante"
 
-#: cloudprnt/protocol.py:342
+#: cloudprnt/protocol.py:344
 msgid "Printer error"
 msgstr "Erreur de l'imprimante"
 
@@ -966,8 +966,8 @@ msgstr ""
 msgid "Provisional ticket sent to {0}"
 msgstr "Ticket provisoire envoyé à {0}"
 
-#: cloudprnt/protocol.py:315 cloudprnt/protocol.py:348
-#: cloudprnt/tests/test_protocol.py:204
+#: cloudprnt/protocol.py:317 cloudprnt/protocol.py:350
+#: cloudprnt/tests/test_protocol.py:218
 msgid "Ready"
 msgstr ""
 
@@ -1028,7 +1028,7 @@ msgstr "Signalé par l'imprimante"
 msgid "Restaurant Manager"
 msgstr "Gestionnaire de restaurant"
 
-#: cloudprnt/provisional_ticket.py:389
+#: cloudprnt/provisional_ticket.py:390
 msgid "Restaurant Table"
 msgstr "Table de restaurant"
 
@@ -1046,7 +1046,7 @@ msgstr "Détail du résultat"
 msgid "Rounded Total"
 msgstr "Total arrondi"
 
-#: cloudprnt/provisional_ticket.py:611
+#: cloudprnt/provisional_ticket.py:612
 #: cloudprnt/tests/test_provisional_ticket.py:201
 #: cloudprnt/tests/test_provisional_ticket.py:620
 msgid "Rounding Adjustment"
@@ -1075,8 +1075,8 @@ msgstr "Les lignes {0} et {1} ont la même adresse MAC"
 msgid "Sale"
 msgstr "Vente"
 
-#: cloudprnt/kitchen_ticket.py:83 cloudprnt/provisional_ticket.py:433
-#: cloudprnt/provisional_ticket.py:439
+#: cloudprnt/kitchen_ticket.py:83 cloudprnt/provisional_ticket.py:434
+#: cloudprnt/provisional_ticket.py:440
 msgid "Sales Invoice"
 msgstr ""
 
@@ -1093,7 +1093,7 @@ msgstr "Indiquez la raison de l'ouverture du tiroir-caisse"
 msgid "Scan to order"
 msgstr "Scannez pour commander"
 
-#: cloudprnt/kitchen_ticket.py:454
+#: cloudprnt/kitchen_ticket.py:455
 #, python-brace-format
 msgid "Send no. {0}"
 msgstr "Envoi n° {0}"
@@ -1111,7 +1111,7 @@ msgstr "Numéro de série"
 msgid "Server URL"
 msgstr "URL du serveur"
 
-#: cloudprnt/kitchen_ticket.py:552
+#: cloudprnt/kitchen_ticket.py:553
 msgid "Starters"
 msgstr "Entrées"
 
@@ -1144,16 +1144,16 @@ msgstr "Détail de l'état"
 msgid "System Manager"
 msgstr "System Manager"
 
-#: cloudprnt/provisional_ticket.py:619
+#: cloudprnt/provisional_ticket.py:620
 #: cloudprnt/tests/test_provisional_ticket.py:203
 msgid "THIS IS NOT A RECEIPT"
 msgstr "CECI N'EST PAS UN TICKET DE CAISSE"
 
-#: cloudprnt/kitchen_ticket.py:641
+#: cloudprnt/kitchen_ticket.py:642
 #: cloudprnt/tests/test_provisional_ticket.py:248
 #: cloudprnt/tests/test_provisional_ticket.py:259
-#: cloudprnt/tests/test_provisional_ticket.py:1196
-#: cloudprnt/tests/test_provisional_ticket.py:1237
+#: cloudprnt/tests/test_provisional_ticket.py:1209
+#: cloudprnt/tests/test_provisional_ticket.py:1250
 msgid "Takeaway"
 msgstr "À emporter"
 
@@ -1185,12 +1185,12 @@ msgstr "Le lien de l'image doit commencer par http:// ou https://"
 msgid "The job was queued again"
 msgstr "La tâche a été remise en file d'attente"
 
-#: cloudprnt/provisional_ticket.py:308
+#: cloudprnt/provisional_ticket.py:309
 #, python-brace-format
 msgid "The order to print holds a value that is not valid ({0})"
 msgstr "La commande à imprimer contient une valeur non valide ({0})"
 
-#: cloudprnt/provisional_ticket.py:226
+#: cloudprnt/provisional_ticket.py:227
 msgid "The order to print is not readable"
 msgstr "La commande à imprimer est illisible"
 
@@ -1218,7 +1218,7 @@ msgstr "L'imprimante cesse d'imprimer tant qu'elle n'est pas configurée avec le
 msgid "The stations whose kitchen tickets this printer prints, separated by commas (in the POS restaurant: Kitchen, Bar…)"
 msgstr "Les stations dont cette imprimante imprime les tickets de cuisine, séparées par des virgules (dans le restaurant du POS : Cuisine, Bar…)"
 
-#: cloudprnt/provisional_ticket.py:322
+#: cloudprnt/provisional_ticket.py:323
 msgid "The till of this order is not known"
 msgstr "La caisse de cette commande est inconnue"
 
@@ -1236,7 +1236,7 @@ msgstr "Ticket thermique"
 msgid "These printers poll this site without valid credentials. Add a printer, or issue its credentials again, then configure it with them."
 msgstr "Ces imprimantes interrogent ce site sans identifiants valables. Ajoutez une imprimante ou générez à nouveau ses identifiants, puis configurez-la avec ceux-ci."
 
-#: cloudprnt/provisional_ticket.py:229
+#: cloudprnt/provisional_ticket.py:230
 msgid "This order has no lines: there is nothing to print"
 msgstr "Cette commande ne contient aucune ligne : rien à imprimer"
 
@@ -1244,7 +1244,7 @@ msgstr "Cette commande ne contient aucune ligne : rien à imprimer"
 msgid "This printer is already configured"
 msgstr "Cette imprimante est déjà configurée"
 
-#: cloudprnt/protocol.py:360
+#: cloudprnt/protocol.py:362
 #, python-brace-format
 msgid "This printer is connected to {0}"
 msgstr "Cette imprimante est connectée à {0}"
@@ -1253,7 +1253,7 @@ msgstr "Cette imprimante est connectée à {0}"
 msgid "This printer takes plain text only: it cannot open a second drawer"
 msgstr "Cette imprimante n'imprime que du texte brut : elle ne peut pas ouvrir un deuxième tiroir"
 
-#: cloudprnt/provisional_ticket.py:399
+#: cloudprnt/provisional_ticket.py:400
 msgid "This till does not serve this table"
 msgstr "Cette caisse ne dessert pas cette table"
 
@@ -1266,7 +1266,7 @@ msgstr "Cette caisse n'a pas ce tiroir-caisse"
 msgid "Till Session"
 msgstr "Session de caisse"
 
-#: cloudprnt/kitchen_ticket.py:509
+#: cloudprnt/kitchen_ticket.py:510
 msgid "To do"
 msgstr ""
 
@@ -1274,7 +1274,7 @@ msgstr ""
 msgid "Too many tickets in a minute: wait a moment before printing another"
 msgstr "Trop de tickets en une minute : patientez un instant avant d'en imprimer un autre"
 
-#: cloudprnt/provisional_ticket.py:612
+#: cloudprnt/provisional_ticket.py:613
 #: cloudprnt/tests/test_a_guests_menu_is_one_line_on_the_paper.py:139
 #: cloudprnt/tests/test_provisional_ticket.py:202
 msgid "Total"
@@ -1284,7 +1284,7 @@ msgstr "Total"
 msgid "Total product"
 msgstr "Total produits"
 
-#: cloudprnt/protocol.py:315
+#: cloudprnt/protocol.py:317
 msgid "Unknown"
 msgstr ""
 
@@ -1326,11 +1326,11 @@ msgstr ""
 msgid "Voltage Error"
 msgstr "Erreur de tension"
 
-#: cloudprnt/kitchen_ticket.py:509
+#: cloudprnt/kitchen_ticket.py:510
 msgid "Wait for the next course"
 msgstr "ATTENDRE LA SUITE"
 
-#: cloudprnt/kitchen_ticket.py:451
+#: cloudprnt/kitchen_ticket.py:452
 msgid "Waiter"
 msgstr "Serveur"
 
@@ -1362,21 +1362,21 @@ msgstr "fin"
 msgid "start"
 msgstr "début"
 
-#: cloudprnt/tests/test_provisional_ticket.py:840
+#: cloudprnt/tests/test_provisional_ticket.py:853
 msgid "there is nothing to print"
 msgstr "il n'y a rien à imprimer"
 
-#: cloudprnt/provisional_ticket.py:443
+#: cloudprnt/provisional_ticket.py:444
 #, python-brace-format
 msgid "{0} is no longer an open order"
 msgstr "{0} n'est plus une commande ouverte"
 
-#: cloudprnt/devices.py:66
+#: cloudprnt/devices.py:75
 #, python-brace-format
 msgid "{0} is not a printer account"
 msgstr "{0} n'est pas un compte d'imprimante"
 
-#: cloudprnt/provisional_ticket.py:453
+#: cloudprnt/provisional_ticket.py:454
 #, python-brace-format
 msgid "{0} is not the order of this table"
 msgstr "{0} n'est pas la commande de cette table"
@@ -1386,15 +1386,15 @@ msgstr "{0} n'est pas la commande de cette table"
 msgid "{0} must start with http:// or https://"
 msgstr "{0} doit commencer par http:// ou https://"
 
-#: cloudprnt/kitchen_ticket.py:445
+#: cloudprnt/kitchen_ticket.py:446
 #, python-brace-format
 msgid "{0} people"
 msgstr ""
 
 #: cloudprnt/api.py:29 cloudprnt/drawer.py:91 cloudprnt/kitchen_ticket.py:83
 #: cloudprnt/provisional_ticket.py:202 cloudprnt/provisional_ticket.py:206
-#: cloudprnt/provisional_ticket.py:389 cloudprnt/provisional_ticket.py:433
-#: cloudprnt/provisional_ticket.py:439
+#: cloudprnt/provisional_ticket.py:390 cloudprnt/provisional_ticket.py:434
+#: cloudprnt/provisional_ticket.py:440
 #, python-brace-format
 msgid "{0} {1} not found"
 msgstr ""
